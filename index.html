@@ -274,8 +274,23 @@
  @media(max-width:520px){.dm-row{grid-template-columns:78px 1fr 58px}.dm-tags{margin-left:0}}
   .fb-more { margin-top:14px; } .fb-more summary { cursor:pointer; font-weight:700; font-size:13px; color:var(--series-navy); padding:8px 0; }
   @media print { .dm-card, .fb-more { display:none !important; } }
-  .fb-grp { margin-bottom:6px; } .fb-grp-t { font-size:12.5px; font-weight:800; color:var(--series-navy); margin:6px 0; }
-  .fb-grp-date { font-size:12px; color:var(--text-muted); margin-bottom:4px; }
+  .fb-grp { border-radius:16px; padding:12px 14px 4px; margin-bottom:12px; border:2px solid; }
+  .fb-grp.met { background:#eaf1fb; border-color:#245a9c; }
+  .fb-grp.met .fb-grp-tag { background:#245a9c; } .fb-grp.met .fb-target { border-color:#245a9c; color:#1b4678; }
+  .fb-grp.partner { background:#eaf1fb; border-color:#245a9c; }
+  .fb-grp.opp { background:#fff4d9; border-color:#e8a21a; }
+  .fb-grp-h { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .fb-grp-h b { font-size:15px; } .fb-grp-h small { font-size:12px; color:var(--text-secondary); }
+  .fb-grp-tag { font-size:12px; font-weight:800; color:#fff; padding:3px 10px; border-radius:999px; }
+  .fb-grp.partner .fb-grp-tag { background:#245a9c; } .fb-grp.opp .fb-grp-tag { background:#c98300; }
+  .fb-grp .fb-target { font-size:15px; padding:9px 16px; background:#fff; }
+  .fb-grp.partner .fb-target { border-color:#245a9c; color:#1b4678; }
+  .fb-grp.opp .fb-target { border-color:#e8a21a; color:#6b3a00; }
+  .fb-grp .fb-target.done { background:#dff0d8; border-color:#4a8f3a; color:#2b5d20; }
+  .fb-grp .fb-target.sel { background:var(--series-navy); color:#fff; }
+  .fb-grp-date { font-size:12.5px; color:var(--text-secondary); margin-bottom:10px; }
+  .fb-rest { background:#f3f4f2; border:1px solid var(--border); border-radius:14px; padding:4px 14px 10px; }
+  .fb-rest summary { cursor:pointer; font-weight:700; font-size:13px; color:var(--text-secondary); padding:8px 0; }
   .fb-skill { padding:12px 0; border-top:1px solid var(--gridline); }
   .fb-skill.locked { display:flex; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:13px; }
   .fb-skill-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
@@ -1837,7 +1852,7 @@ const FB_SKILLS = {
   "콜·포지셔닝": ["중앙 공 처리가 불명확함","콜이 적음","위치가 겹침","파트너와 간격이 어긋남"]
 };
 const fb = { user: null, pin: null, isAdmin: false, status: null, target: null, draft: {}, profile: null,
-             admin: null, adminTarget: null, pairInfo: null, busy: false, msg: null, netError: false, loginName: "" };
+             admin: null, adminTarget: null, pairInfo: null, restOpen: false, busy: false, msg: null, netError: false, loginName: "" };
 
 function fbEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function fbErrText(r) {
@@ -2043,12 +2058,13 @@ function renderFeedback() {
   const tBtn = n => `<button class="fb-target ${done[n] ? "done" : ""} ${fb.target === n ? "sel" : ""}" data-fb="pick" data-t="${fbEsc(n)}">${done[n] ? "✓ " : ""}${fbEsc(n)}</button>`;
   const rel = fbRecentRelations(fb.user);
   let targets;
-  if (!rel) targets = members.filter(x => x.name !== fb.user).map(x => tBtn(x.name)).join("");
+  if (!rel) targets = `<div class="fb-targets">${members.filter(x => x.name !== fb.user).map(x => tBtn(x.name)).join("")}</div>`;
   else {
-    const rest = members.map(x => x.name).filter(n => n !== fb.user && !rel.partners.includes(n) && !rel.opponents.includes(n));
-    const grp = (title, arr) => arr.length ? `<div class="fb-grp"><div class="fb-grp-t">${title}</div><div class="fb-targets">${arr.map(tBtn).join("")}</div></div>` : "";
-    targets = `<div class="fb-grp-date">${rel.label} 경기 기준</div>` + grp("함께 뛴 회원", rel.partners) + grp("상대한 회원", rel.opponents) +
-      (rest.length ? `<details class="fb-more"><summary>그 밖의 회원 (${rest.length}명)</summary><div class="fb-targets" style="margin-top:8px;">${rest.map(tBtn).join("")}</div></details>` : "");
+    const met = rel.partners.concat(rel.opponents).sort((x, y) => members.findIndex(m => m.name === x) - members.findIndex(m => m.name === y));
+    const rest = members.map(x => x.name).filter(n => n !== fb.user && !met.includes(n));
+    const restOpen = fb.restOpen || rest.includes(fb.target);
+    targets = `<div class="fb-grp met"><div class="fb-grp-h"><span class="fb-grp-tag">최근</span><b>${rel.label} 경기에서 만난 회원</b><small>${met.length}명</small></div><div class="fb-targets">${met.map(tBtn).join("")}</div></div>` +
+      (rest.length ? `<details class="fb-rest" data-rest ${restOpen ? "open" : ""}><summary>그 밖의 회원 (${rest.length}명)</summary><div class="fb-targets" style="margin:10px 0 0;">${rest.map(tBtn).join("")}</div></details>` : "");
   }
   let form = "";
   if (fb.target) {
@@ -2072,13 +2088,14 @@ function renderFeedback() {
   else mine = `<p class="fb-desc">최근 ${fb.profile.windowWeeks}주 기준이며, 항목별 평가가 ${fb.profile.minRaters}건 이상일 때만 보입니다.</p>${fbKeywordCard(fb.profile.skills)}<details class="fb-more"><summary>항목별 평가 분포 자세히 보기</summary>${fb.profile.skills.map(fbSkillCard).join("")}</details><div style="margin-top:10px;"><button class="fb-btn ghost" data-fb="profile">새로 불러오기</button></div>`;
   wrap.innerHTML = `<div class="fb-bar"><div class="fb-who">${fbEsc(fb.user)}<small>${fbEsc(st.weekStart)} 주 · 이번 주 ${(st.givenTargets || []).length}명 평가함</small></div><button class="fb-btn ghost" data-fb="logout">로그아웃</button></div>
     ${msg}
-    <div class="fb-card"><h3>이번 주 피드백 입력</h3><p class="fb-desc">평가할 회원을 눌러 주세요. ✓ 표시는 이번 주에 이미 보낸 회원입니다.</p><div class="fb-targets">${targets}</div></div>
+    <div class="fb-card"><h3>이번 주 피드백 입력</h3><p class="fb-desc">평가할 회원을 눌러 주세요. ✓ 표시는 이번 주에 이미 보낸 회원입니다.</p>${targets}</div>
     ${form}
     <div class="fb-card"><h3>내가 받은 피드백</h3>${mine}</div>${fb.profile ? fbPairCard() : ""}`;
 }
 
 function initFeedback() {
   const wrap = document.getElementById("feedbackWrap");
+  wrap.addEventListener("toggle", e => { if (e.target.matches && e.target.matches("details[data-rest]")) fb.restOpen = e.target.open; }, true);
   wrap.addEventListener("click", e => {
     const b = e.target.closest("[data-fb]");
     if (!b) return;
