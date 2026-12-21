@@ -205,6 +205,95 @@
   @keyframes rc-pop { from { opacity:0; transform:scale(.6) translateY(8px); } to { opacity:1; transform:none; } }
   @media (max-width:640px) { .me-board { grid-template-columns:1fr; } .recent-row { gap:5px; } .rc .dot { width:28px; height:28px; } }
   @media (prefers-reduced-motion: reduce) { .me-card, .ring-fg, .split > div, .rc { animation:none !important; } .me-card { transition:none; } }
+
+  /* 익명 피드백 */
+  .fb-card { border:1px solid var(--border); border-radius:14px; background:var(--surface-1); padding:16px 18px; margin-bottom:14px; }
+  .fb-card h3 { margin:0 0 4px; font-size:15px; }
+  .fb-card .fb-desc { font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin:0 0 12px; }
+  .fb-login { display:grid; grid-template-columns:minmax(120px,1fr) minmax(100px,140px) auto; gap:10px; align-items:end; }
+  .fb-login label { font-size:12px; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:4px; }
+  .fb-input, .fb-select { width:100%; font-family:inherit; font-size:15px; padding:10px 12px; border:1px solid var(--series-navy-bright); border-radius:10px; background:#fff; color:var(--text-primary); }
+  .fb-btn { font-family:inherit; font-size:14px; font-weight:700; padding:10px 18px; border-radius:10px; border:none; cursor:pointer; background:var(--series-navy); color:#fff; white-space:nowrap; }
+  .fb-btn:hover { background:var(--series-navy-bright); }
+  .fb-btn:disabled { opacity:.5; cursor:not-allowed; }
+  .fb-btn.ghost { background:#fff; color:var(--series-navy); border:1px solid var(--series-navy-bright); }
+  .fb-msg { margin-top:10px; padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.5; }
+  .fb-msg.ok { background:var(--series-navy-wash); color:var(--series-navy); border:1px solid var(--series-navy-bright); }
+  .fb-msg.err { background:#fbeceb; color:#a22b2b; border:1px solid #e3b3b0; }
+  .fb-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .fb-who { font-weight:700; }
+  .fb-who small { font-weight:500; color:var(--text-secondary); margin-left:6px; }
+  .fb-targets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .fb-target { font-family:inherit; font-size:13px; font-weight:600; padding:7px 13px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--text-primary); cursor:pointer; }
+  .fb-target.done { border-color:var(--series-navy-bright); color:var(--series-navy); background:var(--series-navy-wash); }
+  .fb-target.sel { background:var(--series-navy); color:#fff; border-color:var(--series-navy); }
+  .fb-skill-row { padding:12px 0; border-top:1px solid var(--gridline); }
+  .fb-skill-name { font-weight:700; font-size:14px; margin-bottom:8px; }
+  .fb-seg { display:inline-flex; border:1px solid var(--series-navy-bright); border-radius:10px; overflow:hidden; }
+  .fb-seg button { font-family:inherit; font-size:13px; font-weight:600; padding:8px 14px; border:none; background:#fff; color:var(--series-navy); cursor:pointer; border-right:1px solid var(--seq-100); }
+  .fb-seg button:last-child { border-right:none; }
+  .fb-seg button.on { background:var(--series-navy); color:#fff; }
+  .fb-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .fb-chip { font-family:inherit; font-size:12.5px; padding:5px 11px; border-radius:999px; border:1px solid var(--baseline); background:#fff; color:var(--text-secondary); cursor:pointer; }
+  .fb-chip.on { background:var(--series-navy-wash); border-color:var(--series-navy-bright); color:var(--series-navy); font-weight:700; }
+  .fb-comment { width:100%; margin-top:8px; font-family:inherit; font-size:13.5px; padding:9px 11px; border:1px solid var(--baseline); border-radius:10px; resize:none; background:#fff; color:var(--text-primary); }
+  .fb-hint { font-size:11.5px; color:var(--text-muted); margin-top:4px; }
+  .dm-row{display:grid;grid-template-columns:96px 1fr 70px;gap:10px;align-items:center;margin-top:10px;font-size:13px}
+ .dm-name{font-weight:700}
+ .dm-bar{height:12px;border-radius:999px;background:var(--seq-100);overflow:hidden}
+ .dm-bar i{display:block;height:100%;background:#e3a33a;border-radius:999px}
+ .dm-bar i.hot{background:#c0392b}
+ .dm-val{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+ .dm-val small{display:block;font-weight:500;font-size:11px;color:var(--text-muted)}
+ .dm-val.hot{color:#c0392b}
+ .dm-tags{font-size:12px;color:var(--text-secondary);margin:2px 0 0 106px}
+ .dm-q{margin-top:16px;padding-top:12px;border-top:1px solid var(--gridline);font-size:13px}
+ .dm-q ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+ .dm-q li{background:var(--seq-100);border-radius:10px;padding:8px 10px;line-height:1.5}
+ .dm-q li span{font-size:11px;font-weight:700;color:var(--series-navy);margin-right:8px}
+ .dm-card.worst{border-color:var(--series-navy-bright);background:var(--series-navy-wash)}
+ .dm-pair{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--gridline);border-bottom:1px solid var(--gridline)}
+ .dm-pair-n{font-size:17px;font-weight:800}
+ .dm-pair-s{font-size:13px;color:var(--series-navy);font-weight:700}
+ .dm-sub{font-weight:800;font-size:13px;margin:14px 0 6px}
+ .dm-why{background:#fff;border:1px solid var(--series-navy-bright);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:8px}
+ .dm-why-h{font-weight:800;color:var(--series-navy);margin-bottom:3px}
+ .dm-why.mute{border-color:var(--border);color:var(--text-secondary)}
+ .kw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+ .kw-card{border:1px solid #f0d9a8;background:#fffaf0;border-radius:14px;padding:12px 14px}
+ .kw-card.top{background:#ffefc9;border-color:#e8a21a}
+ .kw-h{display:flex;justify-content:space-between;align-items:baseline}
+ .kw-h b{font-size:15px}.kw-h span{font-size:11.5px;color:var(--text-muted)}
+ .kw-lvl{font-size:12px;color:#8a4b00;font-weight:700;margin:2px 0 8px}
+ .kw-chips{display:flex;flex-wrap:wrap;gap:6px}
+ .kw{background:#fff;border:1px solid #e8c77a;border-radius:999px;padding:3px 10px;color:#6b3a00;line-height:1.4}
+ .kw em{font-style:normal;font-size:11px;margin-left:5px;opacity:.7;font-weight:700}
+ .kw.s1{font-size:12px}.kw.s2{font-size:13.5px;font-weight:600}.kw.s3{font-size:15.5px;font-weight:800;background:#fff3d6}
+ .kw-q{margin-top:10px;font-size:12.5px;color:var(--text-secondary);line-height:1.5;padding-top:8px;border-top:1px dashed #e8c77a}
+ .kw-calm{margin-top:12px;font-size:12.5px;color:var(--text-secondary)}
+ @media(max-width:520px){.dm-row{grid-template-columns:78px 1fr 58px}.dm-tags{margin-left:0}}
+  .fb-more { margin-top:14px; } .fb-more summary { cursor:pointer; font-weight:700; font-size:13px; color:var(--series-navy); padding:8px 0; }
+  @media print { .dm-card, .fb-more { display:none !important; } }
+  .fb-skill { padding:12px 0; border-top:1px solid var(--gridline); }
+  .fb-skill.locked { display:flex; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:13px; }
+  .fb-skill-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+  .fb-skill-head b { font-size:14px; }
+  .fb-skill-head span { font-size:12px; color:var(--text-muted); }
+  .fb-dist { display:flex; height:12px; border-radius:999px; overflow:hidden; background:var(--seq-100); }
+  .fb-dist i { display:block; height:100%; animation:pt-fill .8s cubic-bezier(.2,.7,.2,1) both; }
+  .fb-dist i.g { background:var(--series-navy-bright); } .fb-dist i.m { background:var(--seq-250); } .fb-dist i.w { background:#e3a33a; }
+  .fb-legend { font-size:12px; color:var(--text-secondary); margin-top:6px; font-variant-numeric:tabular-nums; }
+  .fb-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .fb-tag { font-size:12px; padding:3px 10px; border-radius:999px; background:#fbf1de; color:#8a5a00; }
+  .fb-quotes { margin:8px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .fb-quotes li { font-size:13px; padding:8px 11px; background:var(--page-plane); border-radius:10px; border:1px solid var(--border); }
+  .fb-lock-card { text-align:center; padding:26px 18px; }
+  .fb-lock-card .fb-lock-t { font-weight:700; font-size:15px; margin-bottom:6px; }
+  .fb-lock-card .fb-lock-d { font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:14px; }
+  @media (max-width:640px) { .fb-login { grid-template-columns:1fr; } .fb-btn { width:100%; } }
+  @media print { .tab-panel[data-panel="feedback"] { display:none !important; } #fbTabBtn { display:none; } }
+  .static-export .tab-panel[data-panel="feedback"] { display:none !important; }
+  .static-export #fbTabBtn { display:none; }
   .rec-list { display: flex; flex-direction: column; gap: 10px; }
   .rec-item {
     display: flex; align-items: center; justify-content: space-between;
@@ -249,6 +338,9 @@
   }
   .tab-btn:hover { color: var(--series-navy); }
   .tab-btn.active { color: var(--series-navy); border-bottom-color: var(--series-navy-bright); }
+  #fbTabBtn { background:#fff3d6; color:#8a4b00; font-weight:800; border-radius:8px 8px 0 0; border-bottom-color:#e8a21a; }
+  #fbTabBtn:hover { background:#ffe7ad; color:#6b3a00; }
+  #fbTabBtn.active { background:#e8a21a; color:#fff; border-bottom-color:#b97500; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
@@ -457,6 +549,7 @@
 
     <div class="tabs" role="tablist">
       <button class="tab-btn" id="meTabBtn" role="tab" aria-selected="false" data-tab="me" hidden></button>
+      <button class="tab-btn" id="fbTabBtn" role="tab" aria-selected="false" data-tab="feedback">★ 익명 피드백</button>
       <button class="tab-btn active" role="tab" aria-selected="true" data-tab="ranking">개인 랭킹</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="partnership">파트너십 랭킹</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="position">포지션 분석</button>
@@ -515,6 +608,10 @@
       </div>
     </div>
 
+    <div class="tab-panel" data-panel="feedback">
+      <div id="feedbackWrap"></div>
+    </div>
+
     <div class="tab-panel" data-panel="roster">
       <div class="card">
         <h2>클럽 회원</h2>
@@ -534,7 +631,7 @@
    데이터: 여기에 매주 경기 결과를 추가하면 대시보드가 갱신됩니다.
    ========================================================= */
 const SEASON_START = "2026-08-19";
-const LAST_UPDATED = "2026-12-13";
+const LAST_UPDATED = "2026-12-20";
 
 const members = [
   { name: "박유진", role: "회장" },
@@ -731,7 +828,15 @@ const matches = [
   { date: "2026-12-13", team1: [{name:"이민지",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:2", winner: "team1" },
   { date: "2026-12-13", team1: [{name:"엄다예",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"강지혜",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:3", winner: "team1" },
   { date: "2026-12-13", team1: [{name:"김경미",position:"포핸드"},{name:"강지혜",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "6:3", winner: "team1" },
-  { date: "2026-12-13", team1: [{name:"이진선",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:2", winner: "team1" }
+  { date: "2026-12-13", team1: [{name:"이진선",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"김소현",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"정은수",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"김난숙",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"문지원",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"정은수",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"김난숙",position:"백핸드"}], score: "2:6", winner: "team2" },
+  { date: "2026-12-20", team1: [{name:"정영란",position:"포핸드"},{name:"정은수",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"김난숙",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"김소현",position:"포핸드"},{name:"김난숙",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "3:2", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"문지원",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "2:2", winner: "draw" }
 ];
 
 /* =========================================================
@@ -1709,6 +1814,290 @@ function renderMeBoard(personalStats, positionStats, partnershipStats, pairPosit
   if (rcTiles) { const row = document.createElement("div"); row.className = "recent-row"; Array.from(lastCard.querySelectorAll(".rc")).forEach(n => row.appendChild(n)); lastCard.appendChild(row); }
 }
 
+/* =========================================================
+   익명 피드백 (Google Apps Script 웹 앱 연동)
+   - 피드백 데이터는 구글시트에만 저장되고, 이 페이지는 이름+비밀번호로 서버에 요청만 합니다.
+   - 비밀번호는 메모리에만 두며(새로고침하면 다시 입력), 브라우저 저장소에는 저장하지 않습니다.
+   - GitHub 페이지에서만 동작합니다(아티팩트 등 외부 통신이 막힌 환경에서는 안내 문구가 나옵니다).
+   ========================================================= */
+const FEEDBACK_API = "https://script.google.com/macros/s/AKfycbxXpDlNZ1sa8BG5ahGGbLfhQ-yV1EFdAVew6tMn5khaBOD8JjrY_is3grm2Uaf2Bz3H/exec";
+const FEEDBACK_GATE_ME_TAB = true;   // true: 이번 주 피드백을 입력해야 "내 대시보드" 탭이 열림 (false로 바꾸면 해제)
+const FB_ADMIN = "관리자";
+const FB_RATINGS = ["강점", "보통", "보완 필요"];
+const FB_MIN_RATERS = 3;
+const FB_MAX_COMMENT = 60;
+const FB_SKILLS = {
+  "서브": ["속도가 느림","코스가 단조로움","더블폴트가 잦음","안정성이 부족함"],
+  "리턴": ["깊이가 얕음","타이밍이 늦음","코스가 단조로움","서브 공략이 어려움"],
+  "포핸드": ["안정성이 부족함","파워가 부족함","코스가 단조로움","준비 자세가 늦음"],
+  "백핸드": ["안정성이 부족함","파워가 부족함","코스가 단조로움","준비 자세가 늦음"],
+  "발리·네트": ["포치가 소극적임","안정성이 부족함","깊이가 부족함","네트 이동이 늦음"],
+  "콜·포지셔닝": ["중앙 공 처리가 불명확함","콜이 적음","위치가 겹침","파트너와 간격이 어긋남"]
+};
+const fb = { user: null, pin: null, isAdmin: false, status: null, target: null, draft: {}, profile: null,
+             admin: null, adminTarget: null, pairInfo: null, busy: false, msg: null, netError: false, loginName: "" };
+
+function fbEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function fbErrText(r) {
+  switch (r && r.error) {
+    case "bad_credentials": return "이름 또는 비밀번호가 맞지 않습니다." + (r.remaining !== undefined ? ` (남은 시도 ${r.remaining}회)` : "");
+    case "locked": return `비밀번호를 여러 번 틀려 잠겼습니다. 약 ${r.retryMinutes || 15}분 뒤에 다시 시도해 주세요.`;
+    case "pin_not_issued": return "아직 비밀번호가 발급되지 않았습니다. 회장에게 문의해 주세요.";
+    case "give_feedback_first": return "이번 주 피드백을 1명 이상 입력하면 내가 받은 피드백을 볼 수 있습니다.";
+    case "banned_word": return `${r.skill || "코멘트"}에 쓸 수 없는 표현이 있습니다. 고쳤으면 하는 점을 제안 형태로 바꿔 주세요.`;
+    case "comment_too_long": return `코멘트는 ${FB_MAX_COMMENT}자 이내로 적어 주세요.`;
+    case "bad_target": return "평가할 수 없는 대상입니다.";
+    case "network": return "서버에 연결할 수 없습니다. GitHub 페이지 주소에서 접속했는지, 인터넷 연결이 되어 있는지 확인해 주세요.";
+    default: return "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  }
+}
+async function fbPost(payload) {
+  try {
+    const res = await fetch(FEEDBACK_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    return await res.json();
+  } catch (e) { return { ok: false, error: "network" }; }
+}
+function fbSetMsg(type, text) { fb.msg = text ? { type, text } : null; }
+
+async function fbLogin(name, pin) {
+  if (!name) { fbSetMsg("err", "이름을 선택해 주세요."); return; }
+  if (!/^\d{4}$/.test(pin)) { fbSetMsg("err", "비밀번호는 숫자 4자리입니다."); return; }
+  fb.busy = true; fb.loginName = name; fbSetMsg(null); renderFeedback();
+  const isAdmin = name === FB_ADMIN;
+  const r = await fbPost(isAdmin ? { action: "adminOverview", name, pin } : { action: "status", name, pin });
+  fb.busy = false;
+  fb.netError = !!(r && r.error === "network");
+  if (r && r.ok) {
+    fb.user = name; fb.pin = pin; fb.isAdmin = isAdmin; fb.profile = null; fb.target = null; fb.draft = {};
+    if (isAdmin) { fb.admin = r; fb.adminTarget = r.members[0] ? r.members[0].name : null; } else { fb.status = r; }
+    fbSetMsg(null);
+  } else fbSetMsg("err", fbErrText(r));
+  renderFeedback(); render();
+}
+function fbLogout() {
+  Object.assign(fb, { user: null, pin: null, isAdmin: false, status: null, target: null, draft: {}, profile: null, admin: null, adminTarget: null, pairInfo: null, msg: null, loginName: "" });
+  renderFeedback(); render();
+}
+async function fbRefreshStatus() {
+  const r = await fbPost({ action: "status", name: fb.user, pin: fb.pin });
+  if (r && r.ok) fb.status = r;
+}
+async function fbSubmit() {
+  const items = Object.keys(fb.draft).filter(s => fb.draft[s] && fb.draft[s].rating).map(s => ({ skill: s, rating: fb.draft[s].rating, tags: fb.draft[s].tags || [], comment: fb.draft[s].comment || "" }));
+  if (!fb.target) return;
+  if (items.length === 0) { fbSetMsg("err", "평가할 항목을 1개 이상 선택해 주세요."); renderFeedback(); return; }
+  fb.busy = true; fbSetMsg(null); renderFeedback();
+  const r = await fbPost({ action: "submit", name: fb.user, pin: fb.pin, target: fb.target, items });
+  if (r && r.ok) {
+    const who = fb.target;
+    fb.draft = {}; fb.target = null;
+    await fbRefreshStatus();
+    fbSetMsg("ok", `${who}님에 대한 피드백 ${r.saved}개 항목을 익명으로 보냈습니다.`);
+  } else fbSetMsg("err", fbErrText(r));
+  fb.busy = false; renderFeedback(); render();
+}
+async function fbLoadProfile() {
+  fb.busy = true; fbSetMsg(null); renderFeedback();
+  const r = await fbPost({ action: "myProfile", name: fb.user, pin: fb.pin });
+  fb.busy = false;
+  if (r && r.ok) {
+    fb.profile = r; fb.pairInfo = null;
+    const w = fbWorstPartner(fb.user);
+    if (w) {
+      const pr = await fbPost({ action: "partnerWeak", name: fb.user, pin: fb.pin, partner: w.partner });
+      fb.pairInfo = { partner: w.partner, weak: (pr && pr.ok) ? pr.weak : null };
+    }
+  } else fbSetMsg("err", fbErrText(r));
+  renderFeedback();
+}
+async function fbAdminRefresh() {
+  fb.busy = true; renderFeedback();
+  const r = await fbPost({ action: "adminOverview", name: fb.user, pin: fb.pin });
+  fb.busy = false;
+  if (r && r.ok) { fb.admin = r; fbSetMsg("ok", "최신 내용으로 새로 불러왔습니다."); } else fbSetMsg("err", fbErrText(r));
+  renderFeedback();
+}
+
+/* ----- 보완 키워드 카드 / 맞춰갈 조합 ----- */
+const FB_RULES = [
+  { p: "서브", m: "리턴", t: "서브 뒤 상대 리턴이 공격적으로 들어올 때, 이어지는 리턴·3구 처리를 함께 다듬으면 흐름이 훨씬 좋아져요." },
+  { p: "리턴", m: "서브", t: "리턴 게임에서 흐름을 끊는 연습과 서브 게임의 안정감을 같이 챙기면 양쪽 게임이 모두 편해져요." },
+  { p: "서브", m: "발리·네트", t: "서브 뒤 첫 공을 네트에서 끊는 패턴을 함께 맞춰 보면 초반 랠리 주도권을 가져오기 쉬워요." },
+  { p: "포핸드", m: "백핸드", t: "포핸드·백핸드 쪽이 서로 엇갈려 있어요. 상대가 양쪽을 번갈아 공략할 때의 커버 약속을 정해 보세요." },
+  { p: "백핸드", m: "포핸드", t: "백핸드·포핸드 쪽이 서로 엇갈려 있어요. 상대가 양쪽을 번갈아 공략할 때의 커버 약속을 정해 보세요." },
+  { p: "발리·네트", m: "발리·네트", t: "네트 플레이를 함께 키우면 좋아요. 로브·짧은 공 대응 때 누가 나갈지 미리 정해 두면 도움이 돼요." },
+  { p: "콜·포지셔닝", m: "콜·포지셔닝", t: "콜과 위치 정리를 같이 연습하면 좋아요. 중앙 공은 '내 거' 콜을 먼저 하는 규칙부터 시작해 보세요." },
+  { p: "콜·포지셔닝", m: "발리·네트", t: "서로 간격을 맞추며 네트 앞 대응을 함께 연습하면 빈 공간이 크게 줄어요." }
+];
+
+const fbWk = s => (s.hidden || !s.raters) ? 0 : s.dist["보완 필요"] / s.raters;
+const fbIsWeak = s => !s.hidden && s.raters >= FB_MIN_RATERS && fbWk(s) >= 0.4;
+function fbWorstPartner(me) {
+  let best = null;
+  computePartnershipStats().forEach(ps => {
+    if (!ps.players.includes(me) || ps.games < 3) return;
+    const adj = (ps.wins + ADJUST_K / 2) / (ps.games + ADJUST_K);
+    if (!best || adj < best.adj) best = { partner: ps.players.find(x => x !== me), games: ps.games, wins: ps.wins, losses: ps.losses, adj, raw: ps.winRate };
+  });
+  return best;
+}
+  function fbKeywordCard(prof) {
+  const ok = prof.filter(s => !s.hidden && s.raters);
+  const need = ok.filter(s => s.dist["보완 필요"] > 0).sort((a, b) => fbWk(b) - fbWk(a));
+  const calm = ok.filter(s => s.dist["보완 필요"] === 0).map(s => s.skill);
+  const cards = need.map(s => {
+    const n = s.dist["보완 필요"], max = Math.max(...Object.values(s.tags), 1);
+    const chips = Object.keys(s.tags).sort((a, b) => s.tags[b] - s.tags[a]).map(k => `<span class="kw s${Math.min(3, Math.ceil(s.tags[k] / max * 3))}">${fbEsc(k)}<em>${s.tags[k]}</em></span>`).join("");
+    const q = (s.comments || [])[0];
+    const lvl = fbWk(s) >= 0.4 ? "많은 분이 짚었어요" : "일부 의견이 있어요";
+    return `<div class="kw-card ${fbWk(s) >= 0.4 ? "top" : ""}"><div class="kw-h"><b>${fbEsc(s.skill)}</b><span>${s.raters}명 중 ${n}명</span></div><div class="kw-lvl">${lvl}</div><div class="kw-chips">${chips}</div>${q ? `<div class="kw-q">“${fbEsc(q)}”</div>` : ""}</div>`;
+  }).join("");
+  return `<div class="fb-card dm-card"><h3>이번에 모인 보완 키워드</h3><p class="fb-desc">카드가 짙은 항목일수록 더 많은 분이 언급했어요. 숫자는 해당 사유를 고른 인원이고, 글씨가 클수록 자주 나온 키워드입니다.</p><div class="kw-grid">${cards || `<div class='dm-why mute'>${ok.length ? "아직 모인 보완 키워드가 없어요." : "평가가 " + FB_MIN_RATERS + "건 이상 모인 항목부터 공개돼요. 아직 모인 평가가 적어요."}</div>`}</div>${calm.length ? `<div class="kw-calm">안정적인 항목: ${calm.map(fbEsc).join(" · ")}</div>` : ""}</div>`;
+}
+function fbPairCard() {
+  const me = fb.user, w = fbWorstPartner(me);
+  if (!w) return `<div class="fb-card dm-card"><h3>맞춰갈 조합</h3><p class="fb-desc">3경기 이상 함께 뛴 조합이 아직 없어 분석할 수 없어요.</p></div>`;
+  const mw = fb.profile.skills.filter(fbIsWeak).map(s => s.skill);
+  const pi = fb.pairInfo && fb.pairInfo.partner === w.partner ? fb.pairInfo : null;
+  let why;
+  if (!pi || !pi.weak) why = `<div class="dm-why mute">기술 피드백과 연결한 분석은 지금 불러올 수 없어요. 잠시 후 '새로 불러오기'를 눌러 주세요.</div>`;
+  else {
+    const hits = FB_RULES.filter(r => pi.weak.includes(r.p) && mw.includes(r.m));
+    why = hits.length
+      ? hits.map(r => `<div class="dm-why"><div class="dm-why-h">이 조합에서 함께 챙길 부분 · ${r.p === r.m ? fbEsc(r.p) : fbEsc(r.p) + " ↔ " + fbEsc(r.m)}</div><div>${fbEsc(r.t)}</div></div>`).join("")
+      : `<div class="dm-why mute">기술 피드백에서 겹치는 과제는 보이지 않아요. 상대 구성이나 그날의 흐름 영향도 클 수 있고, 다른 조합에서는 더 좋은 흐름을 보이고 있어요.</div>`;
+  }
+  return `<div class="fb-card dm-card worst"><h3>맞춰갈 조합</h3>
+    <p class="fb-desc">3경기 이상 함께 뛴 조합 중 아직 호흡을 더 맞춰 볼 여지가 가장 큰 조합이에요. 경기 기록 기준입니다.</p>
+    <div class="dm-pair"><div class="dm-pair-n">${fbEsc(me)} &amp; ${fbEsc(w.partner)}</div><div class="dm-pair-s">${w.wins}승 ${w.losses}패 · 보정 승률 ${(w.adj*100).toFixed(0)}% <small>(단순 ${(w.raw*100).toFixed(0)}%)</small></div></div>
+    <div class="dm-sub">함께 보완하면 좋은 점</div>${why}
+    <p class="fb-hint">이름 없이 조합의 과제로만 보여 드리며, 해당 항목 평가가 ${FB_MIN_RATERS}건 이상이고 보완 필요 비율이 40% 이상일 때만 반영해요.</p></div>`;
+}
+
+function fbSkillCard(s) {
+  if (s.hidden) return `<div class="fb-skill locked"><b>${fbEsc(s.skill)}</b><span>평가 ${s.raters}건 · ${FB_MIN_RATERS}건 이상부터 공개됩니다</span></div>`;
+  if (!s.raters) return `<div class="fb-skill locked"><b>${fbEsc(s.skill)}</b><span>평가 없음</span></div>`;
+  const d = s.dist, t = s.raters, pc = n => (n / t * 100).toFixed(1);
+  const tags = Object.keys(s.tags || {}).sort((a, b) => s.tags[b] - s.tags[a]).map(k => `<span class="fb-tag">${fbEsc(k)} ×${s.tags[k]}</span>`).join("");
+  const quotes = (s.comments || []).map(c => `<li>${fbEsc(c)}</li>`).join("");
+  return `<div class="fb-skill">
+    <div class="fb-skill-head"><b>${fbEsc(s.skill)}</b><span>평가 ${t}건</span></div>
+    <div class="fb-dist"><i class="g" style="width:${pc(d["강점"])}%"></i><i class="m" style="width:${pc(d["보통"])}%"></i><i class="w" style="width:${pc(d["보완 필요"])}%"></i></div>
+    <div class="fb-legend">강점 ${d["강점"]} · 보통 ${d["보통"]} · 보완 필요 ${d["보완 필요"]}</div>
+    ${tags ? `<div class="fb-tags">${tags}</div>` : ""}
+    ${quotes ? `<ul class="fb-quotes">${quotes}</ul>` : ""}
+  </div>`;
+}
+
+function renderFeedback() {
+  const wrap = document.getElementById("feedbackWrap");
+  if (!wrap) return;
+  const msg = fb.msg ? `<div class="fb-msg ${fb.msg.type}">${fbEsc(fb.msg.text)}</div>` : "";
+  if (!fb.user) {
+    const opts = `<option value="">이름 선택</option>` + members.map(m => `<option value="${fbEsc(m.name)}" ${fb.loginName === m.name ? "selected" : ""}>${fbEsc(m.name)}</option>`).join("") + `<option value="${FB_ADMIN}" ${fb.loginName === FB_ADMIN ? "selected" : ""}>${FB_ADMIN}</option>`;
+    wrap.innerHTML = `<div class="fb-card">
+      <h3>익명 피드백</h3>
+      <p class="fb-desc">이번 주 함께 뛴 회원에게 기술 항목별 피드백을 남기면, 내가 받은 피드백과 내 기록(내 대시보드)을 볼 수 있습니다. 작성자는 누구에게도 공개되지 않으며, 한 항목에 평가가 ${FB_MIN_RATERS}건 이상 쌓여야 본인에게 결과가 보입니다. 비밀번호는 회장에게 개별로 받은 4자리 숫자입니다.</p>
+      <div class="fb-login">
+        <div><label for="fbName">이름</label><select id="fbName" class="fb-select">${opts}</select></div>
+        <div><label for="fbPin">비밀번호(4자리)</label><input id="fbPin" class="fb-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+        <button class="fb-btn" data-fb="login" ${fb.busy ? "disabled" : ""}>${fb.busy ? "확인 중..." : "들어가기"}</button>
+      </div>${msg}</div>`;
+    return;
+  }
+  if (fb.isAdmin) {
+    const a = fb.admin, m = a.members.find(x => x.name === fb.adminTarget) || a.members[0];
+    const sel = a.members.map(x => `<option value="${fbEsc(x.name)}" ${x.name === m.name ? "selected" : ""}>${fbEsc(x.name)}</option>`).join("");
+    wrap.innerHTML = `<div class="fb-bar"><div class="fb-who">관리자<small>이번 주 피드백 입력 ${a.thisWeekGivers}명 · 최근 ${a.windowWeeks}주 기준</small></div>
+        <div><button class="fb-btn ghost" data-fb="admin-refresh" ${fb.busy ? "disabled" : ""}>새로고침</button> <button class="fb-btn ghost" data-fb="logout">로그아웃</button></div></div>
+      ${msg}
+      <div class="fb-card"><h3>회원별 평가 요약</h3>
+        <p class="fb-desc">작성자는 표시되지 않습니다. 관리자 화면에서는 평가가 ${FB_MIN_RATERS}건 미만인 항목도 보입니다. 이 화면을 회원에게 보여주지 마세요.</p>
+        <select id="fbAdminTarget" class="fb-select" style="max-width:220px;margin-bottom:10px;">${sel}</select>
+        ${m.skills.map(fbSkillCard).join("")}</div>`;
+    return;
+  }
+  const st = fb.status || { givenThisWeek: false, givenTargets: [], weekStart: "" };
+  const done = {}; (st.givenTargets || []).forEach(n => { done[n] = true; });
+  const targets = members.filter(x => x.name !== fb.user).map(x => `<button class="fb-target ${done[x.name] ? "done" : ""} ${fb.target === x.name ? "sel" : ""}" data-fb="pick" data-t="${fbEsc(x.name)}">${done[x.name] ? "✓ " : ""}${fbEsc(x.name)}</button>`).join("");
+  let form = "";
+  if (fb.target) {
+    form = `<div class="fb-card"><h3>${fbEsc(fb.target)}님에 대한 피드백</h3>
+      <p class="fb-desc">평가하고 싶은 항목만 골라 주세요(안 고른 항목은 저장되지 않습니다). "보완 필요"를 고르면 사유와 한 줄 제안을 적을 수 있습니다. 같은 주에 다시 보내면 이전 내용을 덮어씁니다.</p>
+      ${Object.keys(FB_SKILLS).map(s => {
+        const d = fb.draft[s] || {}, tags = d.tags || [];
+        const seg = FB_RATINGS.map(r => `<button data-fb="rate" data-s="${fbEsc(s)}" data-r="${r}" class="${d.rating === r ? "on" : ""}">${r}</button>`).join("");
+        let more = "";
+        if (d.rating === "보완 필요") {
+          more = `<div class="fb-chips">${FB_SKILLS[s].map(t => `<button class="fb-chip ${tags.includes(t) ? "on" : ""}" data-fb="tag" data-s="${fbEsc(s)}" data-tag="${fbEsc(t)}">${fbEsc(t)}</button>`).join("")}</div>
+            <textarea class="fb-comment" data-fb-comment="${fbEsc(s)}" rows="2" maxlength="${FB_MAX_COMMENT}" placeholder="고쳤으면 하는 점을 제안 형태로 적어 주세요 (선택, ${FB_MAX_COMMENT}자 이내)">${fbEsc(d.comment || "")}</textarea>`;
+        }
+        return `<div class="fb-skill-row"><div class="fb-skill-name">${fbEsc(s)}</div><div class="fb-seg">${seg}</div>${more}</div>`;
+      }).join("")}
+      <div style="margin-top:14px;"><button class="fb-btn" data-fb="submit" ${fb.busy ? "disabled" : ""}>${fb.busy ? "보내는 중..." : "익명으로 보내기"}</button></div></div>`;
+  }
+  let mine;
+  if (!st.givenThisWeek) mine = `<div class="fb-lock-card"><div class="fb-lock-t">이번 주 피드백을 1명 이상 입력하면 열립니다</div><div class="fb-lock-d">위에서 한 명 이상을 평가해 주세요.</div></div>`;
+  else if (!fb.profile) mine = `<div style="text-align:center;padding:10px 0;"><button class="fb-btn" data-fb="profile" ${fb.busy ? "disabled" : ""}>${fb.busy ? "불러오는 중..." : "내가 받은 피드백 보기"}</button></div>`;
+  else mine = `<p class="fb-desc">최근 ${fb.profile.windowWeeks}주 기준이며, 항목별 평가가 ${fb.profile.minRaters}건 이상일 때만 보입니다.</p>${fbKeywordCard(fb.profile.skills)}<details class="fb-more"><summary>항목별 평가 분포 자세히 보기</summary>${fb.profile.skills.map(fbSkillCard).join("")}</details><div style="margin-top:10px;"><button class="fb-btn ghost" data-fb="profile">새로 불러오기</button></div>`;
+  wrap.innerHTML = `<div class="fb-bar"><div class="fb-who">${fbEsc(fb.user)}<small>${fbEsc(st.weekStart)} 주 · 이번 주 ${(st.givenTargets || []).length}명 평가함</small></div><button class="fb-btn ghost" data-fb="logout">로그아웃</button></div>
+    ${msg}
+    <div class="fb-card"><h3>이번 주 피드백 입력</h3><p class="fb-desc">평가할 회원을 눌러 주세요. ✓ 표시는 이번 주에 이미 보낸 회원입니다.</p><div class="fb-targets">${targets}</div></div>
+    ${form}
+    <div class="fb-card"><h3>내가 받은 피드백</h3>${mine}</div>${fb.profile ? fbPairCard() : ""}`;
+}
+
+function initFeedback() {
+  const wrap = document.getElementById("feedbackWrap");
+  wrap.addEventListener("click", e => {
+    const b = e.target.closest("[data-fb]");
+    if (!b) return;
+    const a = b.dataset.fb;
+    if (a === "login") fbLogin(document.getElementById("fbName").value, document.getElementById("fbPin").value.trim());
+    else if (a === "logout") fbLogout();
+    else if (a === "pick") { fb.target = b.dataset.t; fb.draft = {}; fbSetMsg(null); renderFeedback(); }
+    else if (a === "rate") {
+      const s = b.dataset.s, r = b.dataset.r, cur = fb.draft[s] || {};
+      fb.draft[s] = cur.rating === r ? {} : { rating: r, tags: r === "보완 필요" ? (cur.tags || []) : [], comment: r === "보완 필요" ? (cur.comment || "") : "" };
+      renderFeedback();
+    } else if (a === "tag") {
+      const s = b.dataset.s, t = b.dataset.tag, d = fb.draft[s] || (fb.draft[s] = { rating: "보완 필요", tags: [], comment: "" });
+      d.tags = d.tags.includes(t) ? d.tags.filter(x => x !== t) : d.tags.concat(t);
+      renderFeedback();
+    } else if (a === "submit") fbSubmit();
+    else if (a === "profile") fbLoadProfile();
+    else if (a === "admin-refresh") fbAdminRefresh();
+  });
+  wrap.addEventListener("input", e => {
+    const s = e.target.dataset && e.target.dataset.fbComment;
+    if (s && fb.draft[s]) fb.draft[s].comment = e.target.value;
+  });
+  wrap.addEventListener("change", e => {
+    if (e.target.id === "fbAdminTarget") { fb.adminTarget = e.target.value; renderFeedback(); }
+  });
+  wrap.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.id === "fbPin") fbLogin(document.getElementById("fbName").value, e.target.value.trim());
+  });
+  document.getElementById("meBoard").addEventListener("click", e => {
+    if (e.target.closest("[data-fb-go]")) document.getElementById("fbTabBtn").click();
+  });
+}
+
+/* "내 대시보드" 탭 잠금: 이번 주 피드백을 1명 이상 입력한 본인(또는 관리자)에게만 카드 보드를 보여줍니다. */
+function renderMeGated(personalStats, positionStats, partnershipStats, pairPositionStats, recs) {
+  const el = document.getElementById("meBoard");
+  const open = () => renderMeBoard(personalStats, positionStats, partnershipStats, pairPositionStats, recs);
+  if (!FEEDBACK_GATE_ME_TAB || !FEEDBACK_API) { open(); return; }
+  const allowed = fb.isAdmin || (fb.user === selectedPlayer && fb.status && fb.status.givenThisWeek);
+  if (allowed) { open(); return; }
+  if (fb.netError && !fb.user) { open(); el.insertAdjacentHTML("afterbegin", `<div class="fb-msg err" style="grid-column:1/-1;margin:0;">피드백 서버에 연결할 수 없어 확인 없이 표시합니다.</div>`); return; }
+  let t, d, btn = true;
+  if (!fb.user) { t = "이번 주 피드백을 입력하면 열립니다"; d = `${fbEsc(selectedPlayer)}님의 기록은 익명 피드백을 1명 이상 입력한 뒤에 볼 수 있습니다.`; }
+  else if (fb.user !== selectedPlayer) { t = "본인 기록만 볼 수 있습니다"; d = `${fbEsc(fb.user)}님으로 로그인되어 있습니다. 보기에서 본인 이름을 선택해 주세요.`; btn = false; }
+  else { t = "이번 주 피드백을 아직 입력하지 않았습니다"; d = "한 명 이상에게 피드백을 보내면 바로 열립니다."; }
+  el.innerHTML = `<div class="me-card wide"><div class="fb-lock-card"><div class="fb-lock-t">${t}</div><div class="fb-lock-d">${d}</div>${btn ? `<button class="fb-btn" data-fb-go>피드백 입력하러 가기</button>` : ""}</div></div>`;
+}
+
 function render() {
   const personalStats = computePersonalStats();
   const partnershipStats = computePartnershipStats();
@@ -1727,6 +2116,7 @@ function render() {
   renderRecommendations(recs, hasAnyData);
   renderRecentMatches();
   renderRoster();
+  renderFeedback();
 
   // 회원을 선택하면 "내 대시보드" 탭의 요약 타일이 대신하므로 상단 공통 요약은 숨깁니다.
   document.getElementById("statRow").style.display = selectedPlayer ? "none" : "";
@@ -1734,7 +2124,7 @@ function render() {
   const meBtn = document.getElementById("meTabBtn");
   const mePanel = document.querySelector('.tab-panel[data-panel="me"]');
   if (selectedPlayer) {
-    renderMeBoard(personalStats, positionStats, partnershipStats, pairPositionStats, recs);
+    renderMeGated(personalStats, positionStats, partnershipStats, pairPositionStats, recs);
     meBtn.textContent = `${selectedPlayer} 대시보드`;
     meBtn.hidden = false; mePanel.hidden = false;
   } else {
@@ -1812,6 +2202,7 @@ function initFilter() {
 
 initFilter();
 initTabs();
+initFeedback();
 render();
 </script>
 </body></html>
