@@ -1,0 +1,2280 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>PUFF SERVE 피드백 결과 테스트</title><style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --page-plane:     #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted:     #898781;
+    --gridline:       #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --series-navy:        #204f8f;  /* 텍스트/숫자용 진한 네이비 (대비 7.9:1) */
+    --series-navy-bright: #2f5aa8;  /* 바/테두리/아이콘 등 넓은 면적용 비비드 블루 */
+    --series-navy-wash:   #eaf1fb;  /* 강조 배경 워시 */
+    --seq-100:        #d8e4f6;
+    --seq-250:        #9db8e3;
+    --seq-450:        #204f8f;
+    --status-good:    #0ca30c;
+    --status-warning: #fab219;
+    --status-critical:#d03b3b;
+    --success-text:   #006300;
+  }
+  /* 요청에 따라 라이트(블루/네이비앤화이트) 톤으로 고정합니다 — 시스템/앱의 다크 모드 설정과 무관하게
+     항상 흰색 배경 + 네이비 포인트 컬러로 표시됩니다. */
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .viz-root {
+    background: var(--page-plane);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 32px 20px 64px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  header.top {
+    margin-bottom: 28px;
+    padding-top: 10px;
+    border-top: 4px solid var(--series-navy-bright);
+  }
+  header.top .title-row {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  h1 { font-size: 24px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 10px; }
+  h1::before {
+    content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+    background: var(--series-navy-bright); flex: none;
+  }
+  .subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 6px; line-height: 1.5; }
+  .updated { color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--series-navy-bright);
+    border-radius: 12px;
+    padding: 20px 22px 20px 20px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 15px; font-weight: 700; margin: 0 0 4px 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+    background: var(--series-navy-bright); flex: none;
+  }
+  .card .card-desc {
+    font-size: 13px; color: var(--text-secondary); margin: 0 0 16px 0; line-height: 1.5;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat-tile {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .stat-tile.highlight {
+    background: var(--series-navy-wash);
+    border: 1px solid var(--series-navy-bright);
+  }
+  .stat-tile .label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+  .stat-tile .value { font-size: 26px; font-weight: 700; }
+  .stat-tile .value.small { font-size: 17px; font-weight: 700; }
+  .stat-tile.highlight .value { color: var(--series-navy); }
+
+  .filter-bar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    font-size: 13.5px; color: var(--text-secondary); font-weight: 600;
+  }
+  .filter-bar select {
+    font-family: inherit; font-size: 13.5px; font-weight: 700; color: var(--series-navy);
+    border: 1px solid var(--series-navy-bright); border-radius: 8px; padding: 7px 12px;
+    background: #ffffff; cursor: pointer;
+  }
+  .filter-note {
+    font-size: 12.5px; color: var(--series-navy); background: var(--series-navy-wash);
+    border: 1px solid var(--series-navy-bright); border-radius: 8px;
+    padding: 8px 14px; margin-bottom: 16px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th {
+    text-align: left; font-weight: 600; color: var(--text-muted);
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em;
+    padding: 0 10px 8px 10px; border-bottom: 1px solid var(--gridline);
+    white-space: nowrap;
+  }
+  tbody td { padding: 10px; border-bottom: 1px solid var(--gridline); vertical-align: middle; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.center { text-align: center; }
+
+  /* 표가 담기는 컨테이너는 화면 폭이 좁을 때 표 내용이 세로로 쪼개져 보이는 대신
+     가로 스크롤이 되도록 합니다 (이름·전적처럼 한 덩어리로 붙어 있어야 하는 텍스트가
+     글자 단위로 줄바꿈되는 것을 방지). id가 "Wrap"으로 끝나는 컨테이너에 공통 적용됩니다. */
+  [id$="Wrap"] { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; background: var(--series-navy); color: #ffffff;
+  }
+  .rank-num { font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .rank-1 { color: var(--series-navy); }
+  tr.top-rank { background: var(--series-navy-wash); }
+  tr.top-rank td { font-weight: 700; }
+
+  .meter-cell { display: flex; align-items: center; gap: 8px; min-width: 140px; }
+  .meter-track {
+    flex: 1; height: 8px; border-radius: 999px; background: var(--seq-100); overflow: hidden;
+  }
+  .meter-fill { height: 100%; background: var(--series-navy-bright); border-radius: 999px; }
+  .meter-pct { font-variant-numeric: tabular-nums; font-weight: 700; width: 42px; text-align: right; color: var(--series-navy); }
+
+  .empty-state {
+    text-align: center; padding: 28px 16px; color: var(--text-secondary); font-size: 13.5px; line-height: 1.6;
+  }
+  .empty-state .emoji { font-size: 24px; display: block; margin-bottom: 8px; }
+
+
+  .stat-tile .sub { font-size:11.5px; color:var(--text-secondary); margin-top:4px; font-variant-numeric:tabular-nums; }
+  .tab-btn[hidden] { display:none; }
+  #meTabBtn { color:var(--series-navy); }
+  .tab-panel[data-panel="me"][hidden] { display:none !important; }
+
+  /* 내 대시보드 카드 보드 */
+  .me-board { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .me-card { border:1px solid var(--border); border-radius:14px; background:var(--surface-1); padding:14px 16px 16px;
+    animation:pt-rise .55s cubic-bezier(.2,.7,.2,1) both; animation-delay:var(--d,0ms); transition:transform .2s ease, box-shadow .2s ease; min-width:0; }
+  .me-card:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(32,79,143,.10); }
+  .me-card.wide { grid-column:1 / -1; }
+  .me-card.hero { background:var(--series-navy-wash); border-color:var(--series-navy-bright); }
+  .me-title { font-size:11.5px; font-weight:700; letter-spacing:.04em; color:var(--text-secondary); margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .me-hero-in { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .ring { position:relative; width:104px; height:104px; flex:none; }
+  .ring svg { width:104px; height:104px; transform:rotate(-90deg); }
+  .ring-bg { fill:none; stroke:var(--seq-100); stroke-width:9; }
+  .ring-fg { fill:none; stroke:var(--series-navy-bright); stroke-width:9; stroke-linecap:round; stroke-dasharray:263.9; stroke-dashoffset:var(--off);
+    animation:ring-draw 1.2s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes ring-draw { from { stroke-dashoffset:263.9; } }
+  .ring-c { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; }
+  .ring-c b { font-size:24px; color:var(--series-navy); font-variant-numeric:tabular-nums; }
+  .ring-c span { font-size:10.5px; color:var(--text-secondary); margin-top:2px; }
+  .me-hero-main { flex:1; min-width:180px; }
+  .me-name { font-size:20px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .me-elo { font-size:40px; font-weight:800; color:var(--series-navy); font-variant-numeric:tabular-nums; line-height:1.1; margin-top:4px; }
+  .me-elo small { font-size:12px; font-weight:700; color:var(--text-secondary); margin-left:6px; letter-spacing:.02em; }
+  .me-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .me-chip { font-size:12px; padding:3px 10px; border-radius:999px; background:#fff; border:1px solid var(--border); color:var(--text-secondary); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .me-chip b { color:var(--text-primary); }
+  .me-line { display:grid; grid-template-columns:minmax(70px,auto) 1fr 42px; align-items:center; gap:10px; padding:5px 0; font-size:13px; }
+  .me-line .nm { font-weight:600; white-space:nowrap; }
+  .me-line .pc { text-align:right; font-weight:700; color:var(--series-navy); font-variant-numeric:tabular-nums; }
+  .me-line .pt-bar { margin:0; height:7px; }
+  .me-sub { font-size:11.5px; color:var(--text-muted); margin-top:2px; font-variant-numeric:tabular-nums; }
+  .me-tiers { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+  .me-more { margin-top:8px; font-size:12px; }
+  .me-more summary { cursor:pointer; color:var(--series-navy); font-weight:700; }
+  .split { display:flex; height:26px; border-radius:8px; overflow:hidden; background:var(--seq-100); margin-bottom:8px; }
+  .split > div { display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700; white-space:nowrap; overflow:hidden; animation:pt-fill 1s cubic-bezier(.2,.7,.2,1) both; }
+  .split .f { background:var(--series-navy-bright); color:#fff; }
+  .split .b { background:var(--seq-250); color:var(--series-navy); }
+  .pos-two { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12.5px; }
+  .pos-two .k { color:var(--text-secondary); font-size:11.5px; }
+  .pos-two .v { font-weight:700; font-variant-numeric:tabular-nums; }
+  .recent-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+  .rc { text-align:center; padding:8px 4px; border:1px solid var(--border); border-radius:12px; background:var(--page-plane);
+    animation:rc-pop .5s cubic-bezier(.3,1.5,.5,1) both; animation-delay:var(--d,0ms); }
+  .rc .dot { width:34px; height:34px; border-radius:50%; margin:0 auto 6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+  .rc.w .dot { background:var(--series-navy-bright); color:#fff; }
+  .rc.l .dot { background:transparent; border:2px solid var(--baseline); color:var(--text-muted); }
+  .rc.d .dot { background:#eceae3; color:var(--text-secondary); }
+  .rc .sc { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .rc .pn { font-size:11px; color:var(--text-secondary); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rc .dt { font-size:10.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+  @keyframes rc-pop { from { opacity:0; transform:scale(.6) translateY(8px); } to { opacity:1; transform:none; } }
+  @media (max-width:640px) { .me-board { grid-template-columns:1fr; } .recent-row { gap:5px; } .rc .dot { width:28px; height:28px; } }
+  @media (prefers-reduced-motion: reduce) { .me-card, .ring-fg, .split > div, .rc { animation:none !important; } .me-card { transition:none; } }
+
+  /* 익명 피드백 */
+  .fb-card { border:1px solid var(--border); border-radius:14px; background:var(--surface-1); padding:16px 18px; margin-bottom:14px; }
+  .fb-card h3 { margin:0 0 4px; font-size:15px; }
+  .fb-card .fb-desc { font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin:0 0 12px; }
+  .fb-login { display:grid; grid-template-columns:minmax(120px,1fr) minmax(100px,140px) auto; gap:10px; align-items:end; }
+  .fb-login label { font-size:12px; font-weight:700; color:var(--text-secondary); display:block; margin-bottom:4px; }
+  .fb-input, .fb-select { width:100%; font-family:inherit; font-size:15px; padding:10px 12px; border:1px solid var(--series-navy-bright); border-radius:10px; background:#fff; color:var(--text-primary); }
+  .fb-btn { font-family:inherit; font-size:14px; font-weight:700; padding:10px 18px; border-radius:10px; border:none; cursor:pointer; background:var(--series-navy); color:#fff; white-space:nowrap; }
+  .fb-btn:hover { background:var(--series-navy-bright); }
+  .fb-btn:disabled { opacity:.5; cursor:not-allowed; }
+  .fb-btn.ghost { background:#fff; color:var(--series-navy); border:1px solid var(--series-navy-bright); }
+  .fb-msg { margin-top:10px; padding:9px 12px; border-radius:10px; font-size:13px; line-height:1.5; }
+  .fb-msg.ok { background:var(--series-navy-wash); color:var(--series-navy); border:1px solid var(--series-navy-bright); }
+  .fb-msg.err { background:#fbeceb; color:#a22b2b; border:1px solid #e3b3b0; }
+  .fb-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .fb-who { font-weight:700; }
+  .fb-who small { font-weight:500; color:var(--text-secondary); margin-left:6px; }
+  .fb-targets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .fb-target { font-family:inherit; font-size:13px; font-weight:600; padding:7px 13px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--text-primary); cursor:pointer; }
+  .fb-target.done { border-color:var(--series-navy-bright); color:var(--series-navy); background:var(--series-navy-wash); }
+  .fb-target.sel { background:var(--series-navy); color:#fff; border-color:var(--series-navy); }
+  .fb-skill-row { padding:12px 0; border-top:1px solid var(--gridline); }
+  .fb-skill-name { font-weight:700; font-size:14px; margin-bottom:8px; }
+  .fb-seg { display:inline-flex; border:1px solid var(--series-navy-bright); border-radius:10px; overflow:hidden; }
+  .fb-seg button { font-family:inherit; font-size:13px; font-weight:600; padding:8px 14px; border:none; background:#fff; color:var(--series-navy); cursor:pointer; border-right:1px solid var(--seq-100); }
+  .fb-seg button:last-child { border-right:none; }
+  .fb-seg button.on { background:var(--series-navy); color:#fff; }
+  .fb-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .fb-chip { font-family:inherit; font-size:12.5px; padding:5px 11px; border-radius:999px; border:1px solid var(--baseline); background:#fff; color:var(--text-secondary); cursor:pointer; }
+  .fb-chip.on { background:var(--series-navy-wash); border-color:var(--series-navy-bright); color:var(--series-navy); font-weight:700; }
+  .fb-comment { width:100%; margin-top:8px; font-family:inherit; font-size:13.5px; padding:9px 11px; border:1px solid var(--baseline); border-radius:10px; resize:none; background:#fff; color:var(--text-primary); }
+  .fb-hint { font-size:11.5px; color:var(--text-muted); margin-top:4px; }
+  .fb-skill { padding:12px 0; border-top:1px solid var(--gridline); }
+  .fb-skill.locked { display:flex; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:13px; }
+  .fb-skill-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+  .fb-skill-head b { font-size:14px; }
+  .fb-skill-head span { font-size:12px; color:var(--text-muted); }
+  .fb-dist { display:flex; height:12px; border-radius:999px; overflow:hidden; background:var(--seq-100); }
+  .fb-dist i { display:block; height:100%; animation:pt-fill .8s cubic-bezier(.2,.7,.2,1) both; }
+  .fb-dist i.g { background:var(--series-navy-bright); } .fb-dist i.m { background:var(--seq-250); } .fb-dist i.w { background:#e3a33a; }
+  .fb-legend { font-size:12px; color:var(--text-secondary); margin-top:6px; font-variant-numeric:tabular-nums; }
+  .fb-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .fb-tag { font-size:12px; padding:3px 10px; border-radius:999px; background:#fbf1de; color:#8a5a00; }
+  .fb-quotes { margin:8px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; }
+  .fb-quotes li { font-size:13px; padding:8px 11px; background:var(--page-plane); border-radius:10px; border:1px solid var(--border); }
+  .fb-lock-card { text-align:center; padding:26px 18px; }
+  .fb-lock-card .fb-lock-t { font-weight:700; font-size:15px; margin-bottom:6px; }
+  .fb-lock-card .fb-lock-d { font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:14px; }
+  @media (max-width:640px) { .fb-login { grid-template-columns:1fr; } .fb-btn { width:100%; } }
+  @media print { .tab-panel[data-panel="feedback"] { display:none !important; } #fbTabBtn { display:none; } }
+  .static-export .tab-panel[data-panel="feedback"] { display:none !important; }
+  .static-export #fbTabBtn { display:none; }
+  .rec-list { display: flex; flex-direction: column; gap: 10px; }
+  .rec-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--page-plane);
+  }
+  .rec-item.best {
+    background: var(--series-navy-wash);
+    border: 1px solid var(--series-navy-bright);
+  }
+  .rec-item .pair { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .rec-item .best-tag {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; background: var(--series-navy); color: #fff;
+  }
+  .rec-item .basis { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .rec-item .score { font-weight: 700; color: var(--series-navy); font-variant-numeric: tabular-nums; font-size: 15px; }
+
+  .pos-tag {
+    display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; background: var(--seq-100); color: var(--series-navy);
+    vertical-align: middle;
+  }
+  .arrangement {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 4px 0;
+  }
+  .arrangement + .arrangement { border-top: 1px dashed var(--gridline); margin-top: 4px; padding-top: 8px; }
+  .arrangement.best .arrangement-label { color: var(--series-navy); font-weight: 700; }
+  .arrangement-label { font-size: 13px; }
+  .arrangement-stat { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .tabs {
+    display: flex; gap: 2px; border-bottom: 2px solid var(--gridline);
+    margin-bottom: 20px; overflow-x: auto;
+  }
+  .tab-btn {
+    appearance: none; background: none; border: none; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--text-secondary);
+    padding: 10px 16px; white-space: nowrap; border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+  }
+  .tab-btn:hover { color: var(--series-navy); }
+  .tab-btn.active { color: var(--series-navy); border-bottom-color: var(--series-navy-bright); }
+  #fbTabBtn { background:#fff3d6; color:#8a4b00; font-weight:800; border-radius:8px 8px 0 0; border-bottom-color:#e8a21a; }
+  #fbTabBtn:hover { background:#ffe7ad; color:#6b3a00; }
+  #fbTabBtn.active { background:#e8a21a; color:#fff; border-bottom-color:#b97500; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .toggle-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #ffffff; color: var(--series-navy); border: 1px solid var(--series-navy-bright);
+    border-radius: 8px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    padding: 8px 14px; white-space: nowrap;
+  }
+  .toggle-btn:hover { background: var(--series-navy-wash); }
+
+  /* 파트너십 표: 화면에서는 상위 N개만 보이고, "더보기"를 누르면 숨겨둔 행이 드러남 */
+  #partnershipTable tr.row-extra { display: none; }
+  #partnershipTable.expanded tr.row-extra { display: table-row; }
+
+  .roster-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
+  }
+  .roster-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13.5px;
+  }
+  .roster-card.selected { border-color: var(--series-navy-bright); background: var(--series-navy-wash); }
+  .roster-card .name { font-weight: 600; }
+  .roster-card .role { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  footer.note {
+    font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 8px; line-height: 1.6;
+  }
+
+  .metric-info { margin: 4px 0 18px; font-size: 12px; }
+  .metric-info summary {
+    cursor: pointer; color: var(--series-navy); font-weight: 700; list-style: none;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .metric-info summary::-webkit-details-marker { display: none; }
+  .metric-info summary::before { content: "ⓘ"; }
+  .metric-info .metric-info-body {
+    margin-top: 8px; padding: 10px 12px; background: var(--page-plane); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text-secondary); line-height: 1.7;
+  }
+  .metric-info .metric-info-body b { color: var(--text-primary); }
+
+
+  /* 파트너십 보드 (카드 + 막대 행) */
+  .pt-top { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px; }
+  .pt-card { border:1px solid var(--border); border-radius:12px; padding:14px 16px 14px; background:var(--surface-1);
+    animation:pt-rise .5s ease both; animation-delay:var(--d,0ms); }
+  .pt-card.tier-t100 { border-color:var(--series-navy-bright); background:var(--series-navy-wash); }
+  .pt-card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:24px; }
+  .pt-rank { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%;
+    background:var(--series-navy); color:#fff; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .pt-names { font-size:16px; font-weight:700; margin:10px 0 2px; white-space:nowrap; }
+  .pt-amp { color:var(--text-muted); font-weight:400; margin:0 2px; }
+  .pt-rate { font-size:30px; font-weight:800; color:var(--series-navy); font-variant-numeric:tabular-nums; line-height:1.15; }
+  .pt-bar { height:8px; border-radius:999px; background:var(--seq-100); overflow:hidden; margin:8px 0 10px; }
+  .pt-bar-fill { height:100%; border-radius:999px; background:var(--series-navy-bright);
+    animation:pt-fill .9s cubic-bezier(.2,.7,.2,1) both; animation-delay:var(--d,0ms); }
+  .pt-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-secondary); flex-wrap:wrap; }
+  .pt-dots { display:inline-flex; gap:3px; }
+  .pt-dot { width:8px; height:8px; border-radius:50%; background:var(--series-navy-bright); }
+  .pt-dot.l { background:transparent; border:1.5px solid var(--baseline); }
+  .pt-tag { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+  .pt-tag.t100 { color:#fff; background:linear-gradient(110deg,#204f8f 30%,#7aa2e0 50%,#204f8f 70%); background-size:220% 100%;
+    animation:pt-shine 2.6s linear infinite; }
+  .pt-tag.t70 { color:var(--series-navy); background:var(--seq-100); }
+  .pt-tag.t60 { color:var(--text-secondary); background:#eceae3; }
+  .pt-list { display:flex; flex-direction:column; min-width:460px; }
+  .pt-row { display:grid; grid-template-columns:26px minmax(150px,1.3fr) minmax(90px,1fr) 44px 62px; align-items:center; gap:12px;
+    padding:9px 4px; border-bottom:1px solid var(--gridline); font-size:13.5px; }
+  .pt-row:last-child { border-bottom:none; }
+  .pt-row .pt-rnk { color:var(--text-muted); font-weight:700; font-variant-numeric:tabular-nums; text-align:center; }
+  .pt-row .pt-rname { font-weight:600; display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  .pt-row .pt-rpct { text-align:right; font-weight:700; color:var(--series-navy); font-variant-numeric:tabular-nums; }
+  .pt-row .pt-rrec { text-align:right; color:var(--text-muted); font-size:12px; white-space:nowrap; }
+  .pt-row .pt-bar { margin:0; }
+  #partnershipTable .pt-row.row-extra { display:none; }
+  #partnershipTable.expanded .pt-row.row-extra { display:grid; }
+  @keyframes pt-fill { from { width:0; } }
+  @keyframes pt-rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  @keyframes pt-shine { 0% { background-position:-120% 0; } 100% { background-position:220% 0; } }
+  @media (prefers-reduced-motion: reduce) { .pt-card, .pt-bar-fill, .pt-tag.t100 { animation:none !important; } }
+  @media print { .pt-card, .pt-bar-fill, .pt-tag.t100 { animation:none !important; } #partnershipTable .pt-row.row-extra { display:grid !important; } }
+  .static-export .pt-card, .static-export .pt-bar-fill, .static-export .pt-tag.t100 { animation:none !important; }
+  .static-export #partnershipTable .pt-row.row-extra { display:grid !important; }
+
+
+  /* 파트너십 등급 카드 (누르면 명단 펼침) */
+  .pt-tiers { display:flex; flex-direction:column; gap:12px; }
+  .pt-tier { border:1px solid var(--border); border-radius:12px; background:var(--surface-1); overflow:hidden;
+    animation:pt-rise .5s ease both; animation-delay:var(--d,0ms); }
+  .pt-tier.t100 { border-color:var(--series-navy-bright); background:var(--series-navy-wash); }
+  .pt-tier-head { all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:14px; padding:14px 16px; cursor:pointer; }
+  .pt-tier-head:focus-visible { outline:2px solid var(--series-navy-bright); outline-offset:-2px; }
+  .pt-tier.empty .pt-tier-head { cursor:default; opacity:.55; }
+  .pt-tier-main { flex:1; min-width:0; }
+  .pt-tier-sub { font-size:12px; color:var(--text-secondary); margin-top:6px; line-height:1.5; }
+  .pt-tier-count { font-size:26px; font-weight:800; color:var(--series-navy); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .pt-tier-count small { font-size:12px; font-weight:600; color:var(--text-secondary); margin-left:2px; }
+  .pt-chev { width:10px; height:10px; border-right:2px solid var(--series-navy); border-bottom:2px solid var(--series-navy);
+    transform:rotate(45deg); transition:transform .25s ease; margin:0 4px 4px 2px; flex:none; }
+  .pt-tier.open .pt-chev { transform:rotate(-135deg); margin-bottom:-4px; }
+  .pt-tier.empty .pt-chev { visibility:hidden; }
+  .pt-tier-body { display:none; padding:0 16px 12px; overflow-x:auto; }
+  .pt-tier.open .pt-tier-body { display:block; animation:pt-rise .35s ease both; }
+  .pt-tier-body .pt-row { grid-template-columns:minmax(150px,1.3fr) minmax(90px,1fr) 44px 62px 96px; }
+  .pt-tier-body .pt-dots { justify-content:flex-end; }
+  @media print { .pt-tier-body { display:block !important; } .pt-chev { display:none; } }
+  .static-export .pt-tier-body { display:block !important; }
+  .static-export .pt-chev { display:none; }
+
+
+  /* 조합별 포지션 배치 비교 */
+  .pp-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px 4px; border-bottom:1px solid var(--gridline); min-width:480px; }
+  .pp-row:last-child { border-bottom:none; }
+  .pp-arrs { display:flex; flex-direction:column; gap:6px; }
+  .pp-arr { display:grid; grid-template-columns:minmax(150px,1.1fr) minmax(80px,1fr) 92px; align-items:center; gap:12px; font-size:13px; }
+  .pp-arr .pp-label { white-space:nowrap; color:var(--text-secondary); }
+  .pp-arr.best .pp-label { font-weight:700; color:var(--text-primary); }
+  .pp-arr .pt-bar { margin:0; height:7px; }
+  .pp-arr:not(.best) .pt-bar-fill { background:var(--seq-250); }
+  .pp-arr .pp-val { text-align:right; font-variant-numeric:tabular-nums; color:var(--text-secondary); white-space:nowrap; font-size:12px; }
+  .pp-arr.best .pp-val { color:var(--series-navy); font-weight:700; }
+  .pp-rec { display:inline-block; margin-left:6px; padding:0 6px; border-radius:4px; font-size:10px; font-weight:700; background:var(--series-navy); color:#fff; vertical-align:middle; }
+  .pp-gap { font-weight:800; color:var(--series-navy); font-variant-numeric:tabular-nums; font-size:15px; text-align:right; min-width:64px; }
+  .pp-gap small { display:block; font-size:10px; font-weight:600; color:var(--text-muted); }
+  .pp-note { font-size:12px; color:var(--text-muted); text-align:right; min-width:64px; }
+
+  /* 포지션 분석 보조 표시 */
+  .pos-sub { display:block; font-size:11px; color:var(--text-muted); margin-top:1px; font-variant-numeric:tabular-nums; }
+  .pos-sub.up { color:var(--series-navy); font-weight:700; }
+  .badge.soft { background:var(--seq-100); color:var(--series-navy); }
+  .badge.mute { background:#eceae3; color:var(--text-secondary); }
+
+  @media (max-width: 640px) {
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    table { font-size: 12.5px; }
+  }
+
+  .print-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--series-navy); color: #fff; border: none; border-radius: 8px;
+    font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    padding: 8px 14px; white-space: nowrap;
+  }
+  .print-btn:hover { background: var(--series-navy-bright); }
+
+  /* 인쇄/PDF 저장 시: 탭을 무시하고 전체 섹션을 세로로 이어서 보여주고,
+     조합 네트워크는 그래프+표를 모두, 인터랙션용 버튼류는 숨깁니다 */
+  @media print {
+    .tabs, .print-btn, .print-hint, .toggle-btn { display: none !important; }
+    .tab-panel { display: block !important; break-inside: avoid; page-break-inside: avoid; }
+    .card { break-inside: avoid; page-break-inside: avoid; }
+    body, .viz-root, .page-plane { background: #ffffff !important; }
+    .metric-info summary { display: none; }
+    .metric-info .metric-info-body { display: block !important; }
+    #partnershipTable tr.row-extra { display: table-row !important; }
+    .filter-bar select { display: none; }
+    .filter-bar::after {
+      content: "선택: " attr(data-filter-label);
+      color: var(--series-navy);
+    }
+    /* 인쇄 페이지에는 가로 스크롤이 없으므로, 화면용 가로 스크롤(모바일 대응)
+       대신 이름/전적처럼 붙어야 할 단어는 유지하되 줄바꿈은 허용해 잘려나가지 않게 합니다. */
+    [id$="Wrap"] { overflow-x: visible !important; }
+    thead th, tbody td { white-space: normal !important; }
+  }
+
+  /* "전체 내용 저장" 버튼으로 내려받는 파일용 정적 스냅샷: 카카오톡 등 메신저의 파일 미리보기는
+     자바스크립트를 실행하지 않는 경우가 있어, 탭을 눌러야만 보이던 다른 탭의 내용이 영영 나타나지
+     않을 수 있습니다. 이를 막기 위해 저장 시점에 body에 이 클래스를 붙여, 탭 전환 없이도 모든
+     섹션이 이미 펼쳐진 상태로 저장되도록 합니다 (인쇄용 규칙과 동일한 원리, 미디어 조건만 없음).
+     인쇄 버튼은 그대로 남겨둡니다 — 이 파일을 실제 브라우저에서 열면 인쇄도 여전히 가능합니다. */
+  .static-export .tabs, .static-export .toggle-btn { display: none !important; }
+  .static-export .tab-panel { display: block !important; }
+  .static-export .metric-info summary { display: none; }
+  .static-export .metric-info .metric-info-body { display: block !important; }
+  .static-export #partnershipTable tr.row-extra { display: table-row !important; }
+</style></head><body>
+<div class="viz-root">
+  <div class="wrap">
+
+    <header class="top">
+      <div class="title-row">
+        <h1>PUFF SERVE Tennis Dashboard</h1>
+        <span class="updated" id="updatedLabel"></span>
+      </div>
+      <div class="subtitle">
+        매주 경기 결과를 채팅으로 알려주시면 랭킹·조합 승률·추천 페어링이 반영되어 이 페이지가 다시 게시됩니다.
+      </div>
+      <div style="margin-top:14px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="print-btn" onclick="printFullReport()">🖨️ 전체 내용 PDF로 저장 / 인쇄</button>
+          <span id="printStatus" class="print-hint" style="font-size:12.5px; color:var(--series-navy); font-weight:600;"></span>
+        </div>
+        <div class="print-hint" style="margin-top:6px; font-size:11.5px; color:var(--text-muted);">버튼을 누르면 파일로 저장됩니다 — 카카오톡 등으로 공유해서 볼 수 있고, 실제 브라우저 앱으로 열면 필터·인쇄까지 그대로 사용할 수 있습니다.</div>
+      </div>
+    </header>
+
+    <div class="stat-row" id="statRow"></div>
+
+    <div class="filter-bar" data-filter-label="전체보기">
+      <label for="playerFilter">보기</label>
+      <select id="playerFilter"></select>
+    </div>
+    <div class="filter-note" id="filterNote" style="display:none;"></div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn" id="meTabBtn" role="tab" aria-selected="false" data-tab="me" hidden></button>
+      <button class="tab-btn" id="fbTabBtn" role="tab" aria-selected="false" data-tab="feedback">★ 익명 피드백</button>
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="ranking">개인 랭킹</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="partnership">파트너십 랭킹</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="position">포지션 분석</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="recommend">추천 페어링</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="matches">최근 경기</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="roster">클럽 회원</button>
+    </div>
+
+    <div class="tab-panel" data-panel="me" hidden>
+      <div class="me-board" id="meBoard"></div>
+    </div>
+
+    <div class="tab-panel active" data-panel="ranking">
+      <div class="card">
+        <h2>개인 랭킹</h2>
+        <p class="card-desc">복식·단식을 분리하여 각각 Elo 레이팅 기준 상위 5명을 보여줍니다. 복식은 승패가 반영된 경기(무승부 제외)가 10경기 이상인 회원만 순위에 집계합니다. Elo는 체스·UTR(아마추어 테니스 레이팅)에서 쓰는 방식과 같은 원리로, 경기 수뿐 아니라 상대의 강약까지 반영합니다. 승률(보정)은 경기 수가 적을수록 평균(50%) 쪽으로 당겨 계산한 값이고, 게임 득실률은 승패가 아닌 실제 게임 스코어 격차를 반영한 참고 지표입니다. 게스트 참여자는 경기 기록에는 남지만 이 랭킹에는 집계되지 않습니다.</p>
+        <div id="personalRankingWrap"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="partnership">
+      <div class="card">
+        <h2>파트너십(조합) 랭킹</h2>
+        <p class="card-desc">함께 팀을 이룬 조합을 승률 등급(100% 조합·강세 조합·안정 조합)으로 묶었습니다. 등급 카드를 누르면 해당 조합 명단이 펼쳐지며, 점은 최근 최대 10경기의 승(●)·패(○)입니다. 승률 60% 미만 조합은 표시하지 않습니다. 함께 뛴 경기가 1경기뿐인 조합과 게스트가 포함된 조합은 집계에서 제외하며, PDF/인쇄에는 모든 명단이 펼쳐진 상태로 포함됩니다.</p>
+        <div id="partnershipTableWrap"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="position">
+      <div class="card">
+        <h2>선수별 포지션 승률</h2>
+        <p class="card-desc">포핸드(듀스 코트) / 백핸드(애드 코트)로 뛰었을 때의 성적입니다. <b>주 포지션</b>은 출전 비중이고, <b>승률 우위</b>는 별개로 판정합니다. 승률은 경기 수가 적을수록 50% 쪽으로 보정하며, <b>기대 대비</b>는 그 경기의 파트너·상대 Elo로 계산한 기대 승률보다 얼마나 더 이겼는지(보정 포함)를 뜻합니다. 두 포지션 모두 5경기 이상이고 기대 대비 격차가 10%p 이상일 때만 우위로 표시하며, 그 외에는 "차이 미미" 또는 "표본 부족"입니다. (복식·포지션 기록 경기만 집계, 단식·게스트는 제외)</p>
+        <div id="positionPersonalWrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>조합별 최적 포지션 배치</h2>
+        <p class="card-desc">같은 두 사람이 포핸드/백핸드를 바꿔 뛴 성적을 비교합니다. 배치별 승률은 경기 수가 적을수록 50% 쪽으로 보정해 비교하며, 두 배치 모두 3경기 이상이고 격차가 15%p 이상일 때만 "추천"으로 표시합니다. 카드를 누르면 명단이 펼쳐집니다. 함께 뛴 경기가 1경기뿐인 조합은 제외합니다.</p>
+        <div id="positionPairWrap"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="recommend">
+      <div class="card">
+        <h2>다음 경기 추천 페어링</h2>
+        <p class="card-desc">기존 조합 승률과 개인 실력을 함께 고려해 예상 경쟁력이 높은 조합을 추천합니다.</p>
+        <div id="recommendationWrap"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="matches">
+      <div class="card">
+        <h2>최근 경기 기록</h2>
+        <p class="card-desc">최근 4경기만 기본으로 표시됩니다. 기록이 쌓여도 화면과 PDF 길이가 무한정 늘어나지 않도록, 이전 기록은 "숨긴 기록 보기"를 눌러야 확인할 수 있습니다.</p>
+        <div id="recentMatchesWrap"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="feedback">
+      <div id="feedbackWrap"></div>
+    </div>
+
+    <div class="tab-panel" data-panel="roster">
+      <div class="card">
+        <h2>클럽 회원</h2>
+        <div class="roster-grid" id="rosterGrid"></div>
+      </div>
+    </div>
+
+    <footer class="note">
+      이 페이지는 개인 기록 관리용 라이브 대시보드입니다 · 데이터는 대화창을 통해 매주 갱신됩니다
+    </footer>
+
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   데이터: 여기에 매주 경기 결과를 추가하면 대시보드가 갱신됩니다.
+   ========================================================= */
+const SEASON_START = "2026-08-19";
+const LAST_UPDATED = "2026-12-20";
+
+const members = [
+  { name: "박유진", role: "회장" },
+  { name: "김영민", role: "총무" },
+  { name: "이민지", role: "부회장" },
+  { name: "문지원", role: "" },
+  { name: "김명희", role: "" },
+  { name: "송영주", role: "" },
+  { name: "정문경", role: "" },
+  { name: "정서윤", role: "" },
+  { name: "정영란", role: "" },
+  { name: "정은수", role: "" },
+  { name: "이진선", role: "" },
+  { name: "엄다예", role: "" },
+  { name: "김소현", role: "" },
+  { name: "오채원", role: "" },
+  { name: "김경미", role: "" },
+  { name: "강지혜", role: "" }
+];
+
+/* 경기 기록:
+   복식: { date: "YYYY-MM-DD",
+           team1: [{name, position}, {name, position}],
+           team2: [{name, position}, {name, position}],
+           score: "6:3", winner: "team1" | "team2" | "draw" }
+   단식: { date: "YYYY-MM-DD",
+           team1: [{name}], team2: [{name}],
+           score: "6:3", winner: "team1" | "team2" | "draw" }
+           (단식은 포지션 개념이 없어 position을 적지 않습니다)
+   position: "포핸드"(듀스 코트) | "백핸드"(애드 코트) — 복식에서만 사용
+   게스트(정회원이 아닌 참여자)는 members 배열에 없는 이름을 그대로 적으면 됩니다.
+   게스트는 경기 기록(최근 경기 목록)에는 표시되지만, 개인/조합/포지션 랭킹·추천 페어링
+   등 회원 전용 집계에서는 자동으로 제외됩니다. (별도 표시 플래그 불필요)
+   score와 position은 생략할 수 있습니다(승패만 기억나는 경기). 이 경우 Elo·승률·조합 전적에는
+   반영되지만 게임 득실률과 포지션 분석에서는 자동으로 제외되고, 최근 경기에는 "기록 없음"으로 표시됩니다.
+   winner가 "draw"(무승부)인 경기는 최근 경기 기록에는 남지만,
+   개인/조합/포지션 승률 계산에서는 경기 수에도 포함되지 않습니다.
+   개인 랭킹은 복식 전적과 단식 전적을 분리하여 집계합니다.
+   이번 시즌은 아직 경기가 없어 빈 배열로 시작합니다. */
+const matches = [
+  { date: "2026-08-22", team1: [{name:"엄다예",position:"포핸드"},{name:"정은수",position:"백핸드"}], team2: [{name:"정서윤",position:"백핸드"},{name:"박유진",position:"포핸드"}], score: "5:5", winner: "draw" },
+  { date: "2026-08-22", team1: [{name:"김영민",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"송영주",position:"백핸드"},{name:"정문경",position:"포핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-08-22", team1: [{name:"정영란",position:"포핸드"},{name:"정서윤",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"엄다예",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-08-22", team1: [{name:"송영주",position:"백핸드"},{name:"정문경",position:"포핸드"}], team2: [{name:"김영민",position:"백핸드"},{name:"정은수",position:"포핸드"}], score: "1:4", winner: "team2" },
+  { date: "2026-08-22", team1: [{name:"송영주",position:"백핸드"},{name:"정문경",position:"포핸드"}], team2: [{name:"김영민",position:"포핸드"},{name:"정은수",position:"백핸드"}], score: "2:2", winner: "draw" },
+  { date: "2026-08-22", team1: [{name:"박유진",position:"포핸드"},{name:"정영란",position:"백핸드"}], team2: [{name:"정은수",position:"백핸드"},{name:"김영민",position:"포핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-08-22", team1: [{name:"이민지",position:"백핸드"},{name:"엄다예",position:"포핸드"}], team2: [{name:"정문경",position:"백핸드"},{name:"문지원",position:"포핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-08-29", team1: [{name:"오채원",position:"포핸드"},{name:"박유진",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "4:2", winner: "team1" },
+  { date: "2026-08-29", team1: [{name:"김영민",position:"포핸드"},{name:"김명희",position:"백핸드"}], team2: [{name:"이진선",position:"백핸드"},{name:"강지혜",position:"포핸드"}], score: "4:0", winner: "team1" },
+  { date: "2026-08-29", team1: [{name:"강지혜",position:"백핸드"},{name:"정서윤",position:"포핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"엄다예",position:"백핸드"}], score: "1:4", winner: "team2" },
+  { date: "2026-08-29", team1: [{name:"김영민",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"정문경",position:"백핸드"}], score: "0:4", winner: "team2" },
+  { date: "2026-08-29", team1: [{name:"엄다예",position:"백핸드"},{name:"정은수",position:"포핸드"}], team2: [{name:"정서윤",position:"백핸드"},{name:"김경미",position:"포핸드"}], score: "4:0", winner: "team1" },
+  { date: "2026-08-29", team1: [{name:"강지혜",position:"백핸드"},{name:"박유진",position:"포핸드"}], team2: [{name:"이진선",position:"백핸드"},{name:"김명희",position:"포핸드"}], score: "4:2", winner: "team1" },
+  { date: "2026-08-29", team1: [{name:"정서윤",position:"포핸드"},{name:"정영란",position:"백핸드"}], team2: [{name:"김영민",position:"백핸드"},{name:"김경미",position:"포핸드"}], score: "4:1", winner: "team1" },
+  { date: "2026-08-29", team1: [{name:"정은수",position:"포핸드"},{name:"엄다예",position:"백핸드"}], team2: [{name:"오채원",position:"포핸드"},{name:"정문경",position:"백핸드"}], score: "4:3", winner: "team1" },
+  { date: "2026-08-29", team1: [{name:"김명희",position:"백핸드"},{name:"김영민",position:"포핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"정서윤",position:"백핸드"}], score: "4:3", winner: "team1" },
+  { date: "2026-08-29", team1: [{name:"박유진",position:"백핸드"},{name:"정문경",position:"포핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "4:2", winner: "team1" },
+  { date: "2026-08-29", team1: [{name:"오채원",position:"포핸드"},{name:"이진선",position:"백핸드"}], team2: [{name:"정서윤",position:"백핸드"},{name:"김경미",position:"포핸드"}], score: "0:4", winner: "team2" },
+  { date: "2026-08-29", team1: [{name:"오채원",position:"백핸드"},{name:"이진선",position:"포핸드"}], team2: [{name:"정서윤",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "2:2", winner: "draw" },
+  { date: "2026-08-29", team1: [{name:"박유진",position:"포핸드"},{name:"김명희",position:"백핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"엄다예",position:"백핸드"}], score: "5:3", winner: "team1" },
+  { date: "2026-09-06", team1: [{name:"정은수",position:"포핸드"},{name:"김명희",position:"백핸드"}], team2: [{name:"오채원",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-09-06", team1: [{name:"김영민",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "5:5", winner: "draw" },
+  { date: "2026-09-06", team1: [{name:"송영주",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"오채원",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-09-06", team1: [{name:"김영민",position:"포핸드"},{name:"정은수",position:"백핸드"}], team2: [{name:"김명희",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "5:5", winner: "draw" },
+  { date: "2026-09-06", team1: [{name:"정은수",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"김명희",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-09-06", team1: [{name:"김영민",position:"포핸드"},{name:"이진선",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "1:6", winner: "team2" },
+  { date: "2026-09-06", team1: [{name:"송영주",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "4:0", winner: "team1" },
+  { date: "2026-09-06", team1: [{name:"김영민",position:"포핸드"},{name:"김명희",position:"백핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "1:4", winner: "team2" },
+  { date: "2026-09-13", team1: [{name:"김명희",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"정은수",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-09-13", team1: [{name:"박유진",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "5:6", winner: "team2" },
+  { date: "2026-09-13", team1: [{name:"박유진",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"엄다예",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-09-13", team1: [{name:"송영주",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"김명희",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-09-13", team1: [{name:"엄다예",position:"포핸드"},{name:"김명희",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-09-13", team1: [{name:"박유진",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "3:6", winner: "team2" },
+  { date: "2026-09-13", team1: [{name:"문지원",position:"포핸드"},{name:"정은수",position:"백핸드"}], team2: [{name:"박유진",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "2:0", winner: "team1" },
+  { date: "2026-09-13", team1: [{name:"엄다예",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"김명희",position:"백핸드"}], score: "1:1", winner: "draw" },
+  { date: "2026-09-20", team1: [{name:"박유진",position:"포핸드"},{name:"강지혜",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-09-20", team1: [{name:"정은수",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"김현직",position:"포핸드"},{name:"이민지",position:"백핸드"}], score: "4:6", winner: "team2" },
+  { date: "2026-09-20", team1: [{name:"김경미",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "1:6", winner: "team2" },
+  { date: "2026-09-20", team1: [{name:"박유진"}], team2: [{name:"정은수"}], score: "0:6", winner: "team2" },
+  { date: "2026-09-20", team1: [{name:"이진선"}], team2: [{name:"정은수"}], score: "2:6", winner: "team2" },
+  { date: "2026-09-20", team1: [{name:"김경미",position:"포핸드"},{name:"강지혜",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"박유진",position:"백핸드"}], score: "1:6", winner: "team2" },
+  { date: "2026-09-20", team1: [{name:"이민지"}], team2: [{name:"정은수"}], score: "0:4", winner: "team2" },
+  { date: "2026-09-20", team1: [{name:"오채원",position:"포핸드"},{name:"박유진",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "3:3", winner: "draw" },
+  { date: "2026-09-27", team1: [{name:"박유진",position:"포핸드"},{name:"김영민",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-09-27", team1: [{name:"송영주",position:"포핸드"},{name:"이진선",position:"백핸드"}], team2: [{name:"김혜영",position:"포핸드"},{name:"이민지",position:"백핸드"}], score: "5:5", winner: "draw" },
+  { date: "2026-09-27", team1: [{name:"김혜영",position:"포핸드"},{name:"박유진",position:"백핸드"}], team2: [{name:"김영민",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-09-27", team1: [{name:"이민지",position:"포핸드"},{name:"이진선",position:"백핸드"}], team2: [{name:"강지혜",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-09-27", team1: [{name:"이진선",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"박유진",position:"백핸드"}], score: "2:2", winner: "draw" },
+  { date: "2026-09-27", team1: [{name:"이진선",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"김영민",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-09-27", team1: [{name:"박유진",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"김혜영",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-09-27", team1: [{name:"김영민",position:"포핸드"},{name:"강지혜",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"김혜영",position:"백핸드"}], score: "2:2", winner: "draw" },
+  { date: "2026-10-04", team1: [{name:"김경임",position:"포핸드"},{name:"정영란",position:"백핸드"}], team2: [{name:"김영민",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-10-04", team1: [{name:"엄다예",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "3:6", winner: "team2" },
+  { date: "2026-10-04", team1: [{name:"김영민",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"김경임",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "4:6", winner: "team2" },
+  { date: "2026-10-04", team1: [{name:"엄다예",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-10-04", team1: [{name:"김영민",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-10-04", team1: [{name:"김경임",position:"포핸드"},{name:"엄다예",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-10-04", team1: [{name:"엄다예",position:"포핸드"},{name:"김영민",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "1:3", winner: "team2" },
+  { date: "2026-10-04", team1: [{name:"송영주",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"김경임",position:"백핸드"}], score: "4:2", winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"박유진"},{name:"김영민"}], team2: [{name:"이민지"},{name:"송영주"}], winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"정영란"},{name:"이진선"}], team2: [{name:"김명희"},{name:"김소현"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"박유진"},{name:"정영란"}], team2: [{name:"김영민"},{name:"이진선"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"이민지"},{name:"김명희"}], team2: [{name:"송영주"},{name:"김소현"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"박유진"},{name:"김명희"}], team2: [{name:"김영민"},{name:"김소현"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"이민지"},{name:"정영란"}], team2: [{name:"송영주"},{name:"이진선"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"박유진"},{name:"이민지"}], team2: [{name:"정영란"},{name:"김명희"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"김영민"},{name:"송영주"}], team2: [{name:"이진선"},{name:"김소현"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"박유진"},{name:"이진선"}], team2: [{name:"이민지"},{name:"김소현"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"김영민"},{name:"정영란"}], team2: [{name:"송영주"},{name:"김명희"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"박유진"},{name:"김소현"}], team2: [{name:"송영주"},{name:"정영란"}], winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"김영민"},{name:"김명희"}], team2: [{name:"이민지"},{name:"이진선"}], winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"박유진"},{name:"송영주"}], team2: [{name:"이진선"},{name:"김명희"}], winner: "team2" },
+  { date: "2026-10-09", team1: [{name:"김영민"},{name:"이민지"}], team2: [{name:"정영란"},{name:"김소현"}], winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"김소현"},{name:"김명희"}], team2: [{name:"김영민"},{name:"이진선"}], winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"송영주"},{name:"박유진"}], team2: [{name:"이민지"},{name:"정영란"}], winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"김소현"},{name:"송영주"}], team2: [{name:"김영민"},{name:"이민지"}], winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"김명희"},{name:"박유진"}], team2: [{name:"이진선"},{name:"정영란"}], winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"김소현"},{name:"박유진"}], team2: [{name:"김영민"},{name:"정영란"}], winner: "team1" },
+  { date: "2026-10-09", team1: [{name:"김명희"},{name:"송영주"}], team2: [{name:"이진선"},{name:"이민지"}], winner: "team1" },
+  { date: "2026-10-11", team1: [{name:"정은수",position:"포핸드"},{name:"강지혜",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"김명희",position:"백핸드"}], score: "6:0", winner: "team1" },
+  { date: "2026-10-11", team1: [{name:"이진선",position:"포핸드"},{name:"정영란",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"이민지",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-10-11", team1: [{name:"정은수",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"강지혜",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "6:0", winner: "team1" },
+  { date: "2026-10-11", team1: [{name:"정영란",position:"포핸드"},{name:"엄다예",position:"백핸드"}], team2: [{name:"김명희",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "1:6", winner: "team2" },
+  { date: "2026-10-11", team1: [{name:"김경미",position:"포핸드"},{name:"엄다예",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "1:6", winner: "team2" },
+  { date: "2026-10-11", team1: [{name:"이진선",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"김명희",position:"포핸드"},{name:"정은수",position:"백핸드"}], score: "3:6", winner: "team2" },
+  { date: "2026-10-11", team1: [{name:"정영란",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"김명희",position:"백핸드"}], score: "5:3", winner: "team1" },
+  { date: "2026-10-11", team1: [{name:"정은수",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "5:3", winner: "team1" },
+  { date: "2026-10-18", team1: [{name:"이민지",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"김명희",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-10-18", team1: [{name:"정은수",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-10-18", team1: [{name:"정은수",position:"포핸드"},{name:"김명희",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"오채원",position:"백핸드"}], score: "6:0", winner: "team1" },
+  { date: "2026-10-18", team1: [{name:"김소현",position:"포핸드"},{name:"강지혜",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-10-18", team1: [{name:"정은수",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"김명희",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-10-18", team1: [{name:"강지혜",position:"포핸드"},{name:"엄다예",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"오채원",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-10-25", team1: [{name:"김경미",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "1:6", winner: "team2" },
+  { date: "2026-10-25", team1: [{name:"정영란",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"김영민",position:"포핸드"},{name:"이민지",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-10-25", team1: [{name:"이민지",position:"포핸드"},{name:"정은수",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-10-25", team1: [{name:"오채원",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"강지혜",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "5:6", winner: "team2" },
+  { date: "2026-10-25", team1: [{name:"정은수",position:"포핸드"},{name:"김영민",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "3:6", winner: "team2" },
+  { date: "2026-10-25", team1: [{name:"강지혜",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-10-25", team1: [{name:"정은수",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"김영민",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-10-25", team1: [{name:"김소현",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "3:6", winner: "team2" },
+  { date: "2026-11-01", team1: [{name:"박유진",position:"포핸드"},{name:"이진선",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-11-01", team1: [{name:"엄다예",position:"포핸드"},{name:"임은지",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"김명희",position:"백핸드"}], score: "6:0", winner: "team1" },
+  { date: "2026-11-01", team1: [{name:"박유진",position:"포핸드"},{name:"정영란",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"임은지",position:"백핸드"}], score: "5:6", winner: "team2" },
+  { date: "2026-11-01", team1: [{name:"김소현",position:"포핸드"},{name:"김명희",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"이민지",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-11-01", team1: [{name:"엄다예",position:"포핸드"},{name:"임은지",position:"백핸드"}], team2: [{name:"박유진",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "5:6", winner: "team2" },
+  { date: "2026-11-01", team1: [{name:"이민지",position:"포핸드"},{name:"정영란",position:"백핸드"}], team2: [{name:"김명희",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "0:6", winner: "team2" },
+  { date: "2026-11-01", team1: [{name:"임은지",position:"포핸드"},{name:"엄다예",position:"백핸드"}], team2: [{name:"김명희",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "3:4", winner: "team2" },
+  { date: "2026-11-01", team1: [{name:"박유진",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "4:2", winner: "team1" },
+  { date: "2026-11-08", team1: [{name:"정영란",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"박유진",position:"포핸드"},{name:"오채원",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-11-08", team1: [{name:"정은수",position:"포핸드"},{name:"강지혜",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"김명희",position:"백핸드"}], score: "3:6", winner: "team2" },
+  { date: "2026-11-08", team1: [{name:"박유진",position:"포핸드"},{name:"김명희",position:"백핸드"}], team2: [{name:"오채원",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-11-08", team1: [{name:"이민지",position:"포핸드"},{name:"정은수",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-11-08", team1: [{name:"오채원",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"이민지",position:"백핸드"}], score: "2:6", winner: "team2" },
+  { date: "2026-11-08", team1: [{name:"박유진",position:"포핸드"},{name:"정영란",position:"백핸드"}], team2: [{name:"강지혜",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-11-08", team1: [{name:"박유진",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"정은수",position:"백핸드"}], score: "3:1", winner: "team1" },
+  { date: "2026-11-08", team1: [{name:"김명희",position:"포핸드"},{name:"오채원",position:"백핸드"}], team2: [{name:"강지혜",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "4:1", winner: "team1" },
+  { date: "2026-11-15", team1: [{name:"이민지",position:"포핸드"},{name:"정영란",position:"백핸드"}], team2: [{name:"김영민",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-11-15", team1: [{name:"이진선",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "6:0", winner: "team1" },
+  { date: "2026-11-15", team1: [{name:"박유진",position:"포핸드"},{name:"정영란",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-11-15", team1: [{name:"엄다예",position:"포핸드"},{name:"김영민",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-11-15", team1: [{name:"김영민",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"엄다예",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-11-15", team1: [{name:"박유진",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"이민지",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-11-15", team1: [{name:"박유진",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "1:3", winner: "team2" },
+  { date: "2026-11-15", team1: [{name:"이민지",position:"포핸드"},{name:"김영민",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "2:2", winner: "draw" },
+  { date: "2026-11-22", team1: [{name:"박유진",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"엄다예",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-11-22", team1: [{name:"박유진",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"이재성",position:"포핸드"},{name:"김명희",position:"백핸드"}], score: "5:1", winner: "team1" },
+  { date: "2026-11-22", team1: [{name:"김소현",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"김명희",position:"포핸드"},{name:"김정아",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-11-22", team1: [{name:"이민지",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"엄다예",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-11-22", team1: [{name:"박유진",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"김명희",position:"백핸드"}], score: "6:0", winner: "team1" },
+  { date: "2026-11-22", team1: [{name:"엄다예",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"김정아",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-11-22", team1: [{name:"박유진",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"김정아",position:"백핸드"}], score: "3:2", winner: "team1" },
+  { date: "2026-11-22", team1: [{name:"엄다예",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"김명희",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "3:2", winner: "team1" },
+  { date: "2026-11-29", team1: [{name:"박유진",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"김난숙",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "1:6", winner: "team2" },
+  { date: "2026-11-29", team1: [{name:"이민지",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-11-29", team1: [{name:"강지혜",position:"포핸드"},{name:"박유진",position:"백핸드"}], team2: [{name:"김소현",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-11-29", team1: [{name:"이민지",position:"포핸드"},{name:"김난숙",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"김경미",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-11-29", team1: [{name:"강지혜",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "2:4", winner: "team2" },
+  { date: "2026-11-29", team1: [{name:"박유진",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "3:6", winner: "team2" },
+  { date: "2026-11-29", team1: [{name:"김난숙",position:"포핸드"},{name:"박유진",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "4:2", winner: "team1" },
+  { date: "2026-12-06", team1: [{name:"김영민",position:"포핸드"},{name:"정은수",position:"백핸드"}], team2: [{name:"김소현",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "3:6", winner: "team2" },
+  { date: "2026-12-06", team1: [{name:"김경미",position:"포핸드"},{name:"강지혜",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "2:6", winner: "team2" },
+  { date: "2026-12-06", team1: [{name:"김영민",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "1:6", winner: "team2" },
+  { date: "2026-12-06", team1: [{name:"이민지",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "4:6", winner: "team2" },
+  { date: "2026-12-06", team1: [{name:"송영주",position:"포핸드"},{name:"김영민",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "4:6", winner: "team2" },
+  { date: "2026-12-06", team1: [{name:"이진선",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-12-06", team1: [{name:"이진선",position:"포핸드"},{name:"김영민",position:"백핸드"}], team2: [{name:"김소현",position:"포핸드"},{name:"이민지",position:"백핸드"}], score: "0:6", winner: "team2" },
+  { date: "2026-12-06", team1: [{name:"문지원",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"강지혜",position:"백핸드"}], score: "1:6", winner: "team2" },
+  { date: "2026-12-13", team1: [{name:"정영란",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"강지혜",position:"포핸드"},{name:"이민지",position:"백핸드"}], score: "2:6", winner: "team2" },
+  { date: "2026-12-13", team1: [{name:"엄다예",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "6:0", winner: "team1" },
+  { date: "2026-12-13", team1: [{name:"강지혜",position:"포핸드"},{name:"엄다예",position:"백핸드"}], team2: [{name:"문지원",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-12-13", team1: [{name:"송영주",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"김경미",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-12-13", team1: [{name:"이민지",position:"포핸드"},{name:"김경미",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-12-13", team1: [{name:"엄다예",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"강지혜",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-12-13", team1: [{name:"김경미",position:"포핸드"},{name:"강지혜",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "6:3", winner: "team1" },
+  { date: "2026-12-13", team1: [{name:"이진선",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"엄다예",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:2", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"김소현",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"문지원",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"정은수",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"김난숙",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"문지원",position:"포핸드"},{name:"송영주",position:"백핸드"}], team2: [{name:"정영란",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "6:4", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"정은수",position:"포핸드"},{name:"김소현",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"김난숙",position:"백핸드"}], score: "2:6", winner: "team2" },
+  { date: "2026-12-20", team1: [{name:"정영란",position:"포핸드"},{name:"정은수",position:"백핸드"}], team2: [{name:"송영주",position:"포핸드"},{name:"김소현",position:"백핸드"}], score: "6:5", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"김난숙",position:"포핸드"},{name:"문지원",position:"백핸드"}], team2: [{name:"이민지",position:"포핸드"},{name:"이진선",position:"백핸드"}], score: "6:1", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"김소현",position:"포핸드"},{name:"김난숙",position:"백핸드"}], team2: [{name:"이진선",position:"포핸드"},{name:"송영주",position:"백핸드"}], score: "3:2", winner: "team1" },
+  { date: "2026-12-20", team1: [{name:"문지원",position:"포핸드"},{name:"이민지",position:"백핸드"}], team2: [{name:"정은수",position:"포핸드"},{name:"정영란",position:"백핸드"}], score: "2:2", winner: "draw" }
+];
+
+/* =========================================================
+   화면 상태 (필터 / 펼침 / 보기 모드)
+   ========================================================= */
+let selectedPlayer = null;   // null = 전체보기, 아니면 특정 회원 이름
+let showAllMatches = false;
+let wrapPrefix = "";         // "me_"이면 "내 대시보드" 탭 안의 컨테이너에 같은 렌더러를 한 번 더 그립니다
+const W = id => document.getElementById(wrapPrefix + id);  // 최근 경기 기록 전체 펼침 여부
+
+/* Claude 아티팩트로 공유된 페이지는 보안상 격리된 프레임(iframe) 안에서 열리는데,
+   이 환경에서는 브라우저 인쇄 대화상자(window.print())는 물론 팝업(window.open)과
+   alert() 같은 대화상자까지 보안 정책상 전부 막혀 있어 아무 반응도 일으킬 수 없습니다.
+   그래서 프레임 안에서 열려 있을 때는 Claude 아티팩트가 제공하는 "파일 저장" 기능
+   (downloads capability)을 통해 지금 화면 전체를 하나의 HTML 파일로 저장해드리고,
+   사용자가 그 파일을 직접 열면 그 화면(더 이상 격리된 프레임이 아님)에서 다시 이
+   버튼을 누르면 바로 인쇄 대화상자가 뜨도록 합니다. 안내 메시지도 alert() 대신
+   버튼 옆 텍스트로 표시합니다 (alert 자체가 막혀 있기 때문).
+   또한 저장되는 파일은 카카오톡 등 메신저의 파일 미리보기처럼 자바스크립트를 아예
+   실행하지 않는 뷰어로 열릴 수도 있습니다. 그런 경우 탭을 눌러도 다른 탭이 전환되지
+   않으므로, 저장하는 순간의 상태를 "필터 해제 + 모든 탭 펼침 + 파트너십 숨긴 조합 모두
+   표시"로 맞춘 뒤 스냅샷을 떠서 저장합니다 — 탭을 누르지 않아도 처음부터 각 탭의 내용이
+   다 보이는 하나의 긴 페이지가 됩니다. (단, 최근 경기 기록은 요청에 따라 예외적으로
+   기본 4경기만 저장되며, 전체를 보려면 실제 브라우저에서 열어 "숨긴 기록 보기"를
+   눌러야 합니다.) 저장 직후 화면은 원래 보던 상태로 즉시 되돌립니다. */
+async function printFullReport() {
+  const statusEl = document.getElementById("printStatus");
+  const setStatus = (msg) => { if (statusEl) statusEl.textContent = msg; };
+  const isEmbedded = window.self !== window.top;
+
+  if (!isEmbedded) {
+    window.print();
+    return;
+  }
+
+  if (typeof claude === "undefined" || !claude.use) {
+    setStatus("이 화면에서는 저장 기능을 사용할 수 없습니다.");
+    return;
+  }
+
+  setStatus("저장 준비 중...");
+
+  // 필터를 해제하고(전체 보기) 모든 탭이 이미 펼쳐진 스냅샷을 만든 뒤, 곧바로 원래 상태로 복구합니다.
+  // 최근 경기 기록은 (요청에 따라) 다른 탭과 달리 기본 4경기만 저장하고, 나머지는 실제
+  // 브라우저에서 열어 "숨긴 기록 보기"를 눌러야 볼 수 있도록 그대로 둡니다.
+  const prevSelectedPlayer = selectedPlayer;
+  selectedPlayer = null;
+  render();
+  document.body.classList.add("static-export");
+  let htmlContent;
+  try {
+    htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  } finally {
+    document.body.classList.remove("static-export");
+    selectedPlayer = prevSelectedPlayer;
+    render();
+  }
+
+  try {
+    const downloads = await claude.use("downloads");
+    if (!downloads) {
+      setStatus("이 화면에서는 파일 저장 기능을 사용할 수 없습니다.");
+      return;
+    }
+    const result = await downloads.save({ filename: "PUFF_SERVE_대시보드.html", data: htmlContent });
+    if (result && result.status === "saved") {
+      setStatus("저장 완료! 파일을 열면 탭을 누르지 않아도 각 탭 내용이 펼쳐져 보입니다 (최근 경기는 4개만 표시). 실제 브라우저로 열면 인쇄·전체 기록 보기도 가능합니다.");
+    } else {
+      setStatus("저장이 완료되지 않았습니다. 다시 시도해주세요.");
+    }
+  } catch (e) {
+    const code = e && e.code;
+    if (code === "declined") { setStatus(""); return; }
+    if (code === "rate_limited") { setStatus("잠시 후 다시 시도해주세요."); return; }
+    setStatus("파일 저장에 실패했습니다. 잠시 후 다시 시도해주세요.");
+  }
+}
+
+/* =========================================================
+   계산 로직
+   ========================================================= */
+function teamNames(team) { return team.map(p => p.name); }
+function pairKey(a, b) { return [a, b].sort().join(" & "); }
+function isMemberName(name) { return members.some(m => m.name === name); }
+function isDoubles(match) { return match.team1.length === 2; }
+function matchTypeLabel(match) { return isDoubles(match) ? "복식" : "단식"; }
+
+function emptyRecord() { return { games: 0, wins: 0, losses: 0 }; }
+
+/* 승패만 있는 경기(무승부 제외)는 전체 참여자의 승 합계와 패 합계가 항상 같기 때문에
+   "클럽 평균 승률"은 수학적으로 항상 정확히 50%입니다. 이를 기준(prior)으로 삼아
+   경기 수가 적은 사람의 승률을 베이지안 방식으로 보정합니다 — 가상 경기 수(K)만큼
+   50%짜리 가상 경기를 더 치른 것처럼 계산해서, 경기 수가 적을수록 평균 쪽으로 더 많이
+   당겨지고 경기 수가 쌓일수록 원래 승률에 가까워지게 합니다. (IMDB 가중 평점과 같은 원리)
+   K=8은 "중간 강도" 설정입니다. */
+const ADJUST_K = 8;
+const CLUB_PRIOR = 0.5;
+function adjustedRate(wins, games, k = ADJUST_K) { return (wins + k * CLUB_PRIOR) / (games + k); }
+
+function withRate(rec) {
+  return { ...rec, winRate: rec.games > 0 ? rec.wins / rec.games : null, adjustedRate: adjustedRate(rec.wins, rec.games) };
+}
+
+/* 개인 전적은 복식/단식을 분리하여 집계합니다 (혼합하면 승률이 왜곡되기 때문). */
+/* Elo 레이팅: 체스·UTR(Universal Tennis Rating)류 아마추어 테니스 랭킹에서 쓰는 방식과 같은 원리로,
+   "경기 수"뿐 아니라 "누구를 이겼는지"(상대의 강약)까지 반영합니다. 복식은 두 파트너 레이팅의
+   평균을 팀 레이팅으로 보고, 경기 후 변화량을 두 사람에게 동일하게 적용하는 일반적인 방식을
+   사용합니다. 게스트(비회원)는 별도로 레이팅을 저장하지 않고, 그 경기에 한해 평균 레이팅(1500)을
+   가진 것으로 가정해 상대/파트너 계산에만 사용합니다. 무승부는 다른 통계와 동일하게 제외합니다. */
+const ELO_START = 1500;
+const ELO_K = 32;
+function computeEloRatings() {
+  const doublesElo = {}, singlesElo = {};
+  members.forEach(m => { doublesElo[m.name] = ELO_START; singlesElo[m.name] = ELO_START; });
+  const ratingOf = (map, name) => (name in map) ? map[name] : ELO_START;
+  const sorted = matches.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  sorted.forEach(m => {
+    if (m.winner === "draw") return;
+    const map = isDoubles(m) ? doublesElo : singlesElo;
+    const names1 = teamNames(m.team1), names2 = teamNames(m.team2);
+    const r1 = names1.reduce((sum, n) => sum + ratingOf(map, n), 0) / names1.length;
+    const r2 = names2.reduce((sum, n) => sum + ratingOf(map, n), 0) / names2.length;
+    const expected1 = 1 / (1 + Math.pow(10, (r2 - r1) / 400));
+    const actual1 = m.winner === "team1" ? 1 : 0;
+    const delta = ELO_K * (actual1 - expected1);
+    names1.forEach(n => { if (n in map) map[n] += delta; });
+    names2.forEach(n => { if (n in map) map[n] -= delta; });
+  });
+  return { doublesElo, singlesElo };
+}
+
+/* 게임 득실률: 승패(1/0)만 보지 않고 실제 게임 스코어(예: "6:3")의 격차까지 반영하는 참고 지표입니다.
+   무승부 경기의 스코어도 득실 집계에는 포함합니다 (승/패 집계와는 별개의 지표이기 때문입니다). */
+function computeGameStats() {
+  const stats = {};
+  members.forEach(m => { stats[m.name] = { doubles: { won: 0, played: 0 }, singles: { won: 0, played: 0 } }; });
+  matches.forEach(m => {
+    if (!m.score) return; // 승패만 기록된 경기는 게임 득실 집계에서 제외
+    const parts = m.score.split(":").map(s => parseInt(s.trim(), 10));
+    if (parts.length !== 2 || parts.some(isNaN)) return; // 형식이 다른 스코어는 건너뜀
+    const [g1, g2] = parts;
+    const bucket = isDoubles(m) ? "doubles" : "singles";
+    teamNames(m.team1).forEach(n => { if (stats[n]) { stats[n][bucket].won += g1; stats[n][bucket].played += g1 + g2; } });
+    teamNames(m.team2).forEach(n => { if (stats[n]) { stats[n][bucket].won += g2; stats[n][bucket].played += g1 + g2; } });
+  });
+  const out = {};
+  Object.entries(stats).forEach(([name, s]) => {
+    out[name] = {
+      doubles: { ...s.doubles, rate: s.doubles.played > 0 ? s.doubles.won / s.doubles.played : null },
+      singles: { ...s.singles, rate: s.singles.played > 0 ? s.singles.won / s.singles.played : null }
+    };
+  });
+  return out;
+}
+
+function computePersonalStats() {
+  const stats = {};
+  members.forEach(m => { stats[m.name] = { name: m.name, role: m.role, doublesRaw: emptyRecord(), singlesRaw: emptyRecord() }; });
+  matches.forEach(m => {
+    if (m.winner === "draw") return; // 무승부는 승률 계산에서 제외 (경기 수에도 포함하지 않음)
+    const winners = teamNames(m.winner === "team1" ? m.team1 : m.team2);
+    const losers = teamNames(m.winner === "team1" ? m.team2 : m.team1);
+    const bucket = isDoubles(m) ? "doublesRaw" : "singlesRaw";
+    [...teamNames(m.team1), ...teamNames(m.team2)].forEach(name => { if (stats[name]) stats[name][bucket].games++; });
+    winners.forEach(name => { if (stats[name]) stats[name][bucket].wins++; });
+    losers.forEach(name => { if (stats[name]) stats[name][bucket].losses++; });
+  });
+  const { doublesElo, singlesElo } = computeEloRatings();
+  const gameStats = computeGameStats();
+  return Object.values(stats).map(s => {
+    const doubles = { ...withRate(s.doublesRaw), elo: doublesElo[s.name], gameRate: gameStats[s.name].doubles.rate };
+    const singles = { ...withRate(s.singlesRaw), elo: singlesElo[s.name], gameRate: gameStats[s.name].singles.rate };
+    return {
+      name: s.name, role: s.role, doubles, singles,
+      // 하위 호환: 기존 코드가 참조하던 games/wins/losses/winRate/adjustedRate는 복식 기준입니다.
+      games: doubles.games, wins: doubles.wins, losses: doubles.losses,
+      winRate: doubles.winRate, adjustedRate: doubles.adjustedRate
+    };
+  });
+}
+
+/* 파트너십(조합) 성적: 복식 경기만 대상으로 하며, 둘 중 한쪽이라도 게스트(비회원)면 집계에서 제외합니다. */
+function computePartnershipStats() {
+  const stats = {};
+  matches.forEach(m => {
+    if (m.winner === "draw") return; // 무승부는 조합 성적 계산에서 제외
+    if (!isDoubles(m)) return; // 단식은 조합 개념이 없음
+    [m.team1, m.team2].forEach((team, idx) => {
+      const names = teamNames(team);
+      if (!names.every(isMemberName)) return; // 게스트가 포함된 조합은 집계 제외
+      const key = pairKey(names[0], names[1]);
+      if (!stats[key]) stats[key] = { key, players: [...names].sort(), games: 0, wins: 0, losses: 0, results: [] };
+      stats[key].games++;
+      const won = (idx === 0 && m.winner === "team1") || (idx === 1 && m.winner === "team2");
+      if (won) stats[key].wins++; else stats[key].losses++;
+      stats[key].results.push(won ? 1 : 0);
+    });
+  });
+  return Object.values(stats).map(s => ({ ...s, winRate: s.wins / s.games }));
+}
+
+/* 선수별 포핸드/백핸드 성적 (복식에만 해당하는 개념이라 단식 경기는 제외합니다)
+   단순 승률은 "누구와 뛰었는지"와 "경기 수"에 크게 흔들리므로 두 가지를 보정합니다.
+   ① 보정 승률: 경기 수가 적을수록 50% 쪽으로 당겨 계산합니다 (ADJUST_K 사용).
+   ② 기대 대비: 그 경기 당시의 파트너·상대 Elo로 계산한 기대 승률보다 얼마나 더 이겼는지(승 - 기대승)를
+      (경기 수 + ADJUST_K)로 나눈 값입니다. 강한 파트너와 뛴 포지션이 부풀려지는 효과를 걷어냅니다. */
+const POS_MIN_GAMES = 5;      // 포지션별 최소 경기 수 (둘 다 충족해야 우위 판정)
+const POS_MIN_GAP = 0.10;     // 두 포지션의 '기대 대비' 격차가 이 값 이상일 때만 우위로 판정
+function computePositionStats() {
+  const stats = {};
+  const slotInit = () => ({ games: 0, wins: 0, exp: 0 });
+  members.forEach(m => { stats[m.name] = { name: m.name, role: m.role, forehand: slotInit(), backhand: slotInit() }; });
+  const elo = {};
+  members.forEach(m => { elo[m.name] = ELO_START; });
+  const ratingOf = n => (n in elo) ? elo[n] : ELO_START;
+  const sorted = matches.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  sorted.forEach(m => {
+    if (m.winner === "draw") return; // 무승부는 포지션 승률 계산에서 제외
+    if (!isDoubles(m)) return; // 단식은 포지션(포핸드/백핸드) 개념이 없음
+    const n1 = teamNames(m.team1), n2 = teamNames(m.team2);
+    const r1 = n1.reduce((s, n) => s + ratingOf(n), 0) / n1.length;
+    const r2 = n2.reduce((s, n) => s + ratingOf(n), 0) / n2.length;
+    const e1 = 1 / (1 + Math.pow(10, (r2 - r1) / 400));
+    const hasPos = ![...m.team1, ...m.team2].some(p => !p.position); // 포지션 미기록 경기는 포지션 집계에서 제외
+    if (hasPos) {
+      [m.team1, m.team2].forEach((team, idx) => {
+        const won = (idx === 0 && m.winner === "team1") || (idx === 1 && m.winner === "team2");
+        const e = idx === 0 ? e1 : 1 - e1;
+        team.forEach(p => {
+          const s = stats[p.name];
+          if (!s) return; // 게스트는 회원 전용 포지션 집계에서 제외
+          const slot = p.position === "백핸드" ? s.backhand : s.forehand;
+          slot.games++; slot.exp += e;
+          if (won) slot.wins++;
+        });
+      });
+    }
+    const delta = ELO_K * ((m.winner === "team1" ? 1 : 0) - e1); // Elo는 포지션 기록 유무와 무관하게 동일하게 갱신
+    n1.forEach(n => { if (n in elo) elo[n] += delta; });
+    n2.forEach(n => { if (n in elo) elo[n] -= delta; });
+  });
+  const fin = s => ({
+    ...s,
+    rate: s.games > 0 ? s.wins / s.games : null,
+    adjRate: s.games > 0 ? adjustedRate(s.wins, s.games) : null,
+    edge: s.games > 0 ? (s.wins - s.exp) / (s.games + ADJUST_K) : null
+  });
+  return Object.values(stats).map(s => {
+    const f = fin(s.forehand), bk = fin(s.backhand);
+    return { ...s, forehand: f, backhand: bk, forehandRate: f.rate, backhandRate: bk.rate };
+  });
+}
+
+/* 조합별 포지션 배치(누가 포핸드/백핸드였는지) 승률 비교 — 복식 + 두 사람 모두 회원인 경우만 */
+function computePairPositionStats() {
+  const stats = {};
+  matches.forEach(m => {
+    if (m.winner === "draw") return; // 무승부는 포지션 배치 승률 계산에서 제외
+    if (!isDoubles(m)) return; // 단식은 대상 아님
+    if ([...m.team1, ...m.team2].some(p => !p.position)) return; // 포지션 미기록 경기는 제외
+    [m.team1, m.team2].forEach((team, idx) => {
+      if (!teamNames(team).every(isMemberName)) return; // 게스트가 포함된 조합은 제외
+      const [p1, p2] = team;
+      const forehandPlayer = p1.position === "백핸드" ? p2 : p1;
+      const backhandPlayer = p1.position === "백핸드" ? p1 : p2;
+      const key = pairKey(forehandPlayer.name, backhandPlayer.name) + "::" + forehandPlayer.name;
+      if (!stats[key]) {
+        stats[key] = {
+          key,
+          pairKey: pairKey(forehandPlayer.name, backhandPlayer.name),
+          forehandName: forehandPlayer.name,
+          backhandName: backhandPlayer.name,
+          games: 0, wins: 0
+        };
+      }
+      stats[key].games++;
+      const won = (idx === 0 && m.winner === "team1") || (idx === 1 && m.winner === "team2");
+      if (won) stats[key].wins++;
+    });
+  });
+  const arrangements = Object.values(stats).map(s => ({ ...s, winRate: s.wins / s.games }));
+  // pairKey 기준으로 두 가지 배치를 묶는다
+  const byPair = {};
+  arrangements.forEach(a => {
+    if (!byPair[a.pairKey]) byPair[a.pairKey] = [];
+    byPair[a.pairKey].push(a);
+  });
+  return Object.values(byPair).map(list => {
+    const sorted = list.slice().sort((a, b) => b.winRate - a.winRate || b.games - a.games);
+    return {
+      players: sorted[0].pairKey.split(" & "),
+      arrangements: sorted,
+      hasContrast: sorted.length > 1,
+      recommended: sorted[0]
+    };
+  });
+}
+
+function computeRecommendations(personalStats, partnershipStats, pairPositionStats) {
+  const personalMap = {};
+  personalStats.forEach(p => { personalMap[p.name] = p; });
+  const partnershipMap = {};
+  partnershipStats.forEach(p => { partnershipMap[p.key] = p; });
+  const pairPositionMap = {};
+  pairPositionStats.forEach(p => { pairPositionMap[[...p.players].sort().join(" & ")] = p; });
+
+  const names = members.map(m => m.name);
+  const candidates = [];
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      const a = names[i], b = names[j];
+      const key = pairKey(a, b);
+      const existing = partnershipMap[key];
+      const pa = personalMap[a], pb = personalMap[b];
+      let score, basis, games;
+      if (existing && existing.games >= 2) {
+        score = existing.winRate;
+        basis = `함께 뛴 ${existing.games}경기 기준 승률`;
+        games = existing.games;
+      } else {
+        // 개인 복식 보정 승률(경기 수가 적으면 50% 쪽으로 당겨진 값)의 평균으로 추정합니다.
+        score = (pa.adjustedRate + pb.adjustedRate) / 2;
+        basis = (pa.games === 0 && pb.games === 0)
+          ? "개인 기록 없음 (기본값)"
+          : "개인 승률 평균 추정";
+        games = existing ? existing.games : 0;
+      }
+      const posInfo = pairPositionMap[key];
+      if (posInfo && posInfo.hasContrast) {
+        const r = posInfo.recommended;
+        basis += ` · 추천 배치: ${r.forehandName}(포핸드) / ${r.backhandName}(백핸드)`;
+      }
+      candidates.push({ a, b, score, basis, games });
+    }
+  }
+  return candidates.sort((x, y) => y.score - x.score || y.games - x.games);
+}
+
+const PARTNERSHIP_MIN_GAMES = 2; // 1경기뿐인 조합은 우연성이 커서 목록에서 제외 (표만 간소화, 통계 자체는 그대로 유지)
+const PARTNERSHIP_LIMIT = 8;     // 기본으로는 상위 8개 조합만 보여주고 "더보기"로 전체 확인
+
+const PARTNERSHIP_TIERS = [
+  { id: "t100", label: "100% 조합", desc: "함께 뛴 경기를 한 번도 지지 않은 조합", test: r => r >= 1 },
+  { id: "t70",  label: "강세 조합",  desc: "승률 70% 이상 100% 미만", test: r => r >= 0.7 && r < 1 },
+  { id: "t60",  label: "안정 조합",  desc: "승률 60% 이상 70% 미만", test: r => r >= 0.6 && r < 0.7 }
+];
+
+function renderPartnershipTable(partnershipStats) {
+  const wrap = W("partnershipTableWrap");
+  const qualified = partnershipStats.filter(p => p.games >= PARTNERSHIP_MIN_GAMES);
+  const excludedCount = partnershipStats.length - qualified.length;
+  let list = qualified;
+  if (selectedPlayer) list = list.filter(p => p.players.includes(selectedPlayer));
+  const sorted = list.slice().sort((a, b) => b.winRate - a.winRate || b.games - a.games);
+  const excludedNote = (!selectedPlayer && excludedCount > 0)
+    ? `<div style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:10px;">함께 뛴 경기가 1경기뿐인 조합 ${excludedCount}개는 집계에서 제외했습니다.</div>` : "";
+  if (sorted.length === 0) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <span class="emoji">🤝</span>
+        ${selectedPlayer
+          ? `${selectedPlayer}님이 아직 2경기 이상 함께 뛴 조합이 없습니다.`
+          : "아직 2경기 이상 함께 뛴 조합이 없습니다. 경기 결과가 쌓이면 조합별 성적이 표시됩니다."}
+      </div>${excludedNote}`;
+    return;
+  }
+  const dotsOf = p => p.results.slice(-10).map(r => `<span class="pt-dot ${r ? "w" : "l"}"></span>`).join("");
+  const pairName = p => `${p.players[0]}<span class="pt-amp">/</span>${p.players[1]}`;
+  const tiersHtml = PARTNERSHIP_TIERS.map((t, i) => {
+    const items = sorted.filter(p => t.test(p.winRate));
+    const preview = items.slice(0, 2).map(p => `${p.players[0]}/${p.players[1]}`).join(", ");
+    const rows = items.map(p => {
+      const pct = Math.round(p.winRate * 100);
+      return `
+      <div class="pt-row">
+        <span class="pt-rname">${pairName(p)}</span>
+        <div class="pt-bar"><div class="pt-bar-fill" style="width:${pct}%"></div></div>
+        <span class="pt-rpct">${pct}%</span>
+        <span class="pt-rrec">${p.wins}승 ${p.losses}패</span>
+        <span class="pt-dots">${dotsOf(p)}</span>
+      </div>`;
+    }).join("");
+    const empty = items.length === 0;
+    return `
+    <div class="pt-tier ${t.id} ${empty ? "empty" : ""}" style="--d:${i * 120}ms" data-tier="${t.id}">
+      <button type="button" class="pt-tier-head" aria-expanded="false" ${empty ? "disabled" : ""}>
+        <div class="pt-tier-main">
+          <span class="pt-tag ${t.id}">${t.label}</span>
+          <div class="pt-tier-sub">${t.desc}${empty ? " · 해당 조합 없음" : ` · 예: ${preview}${items.length > 2 ? " 외" : ""}`}</div>
+        </div>
+        <div class="pt-tier-count"><span class="count-up" data-target="${items.length}" data-suffix="">${items.length}</span><small>조합</small></div>
+        <span class="pt-chev"></span>
+      </button>
+      <div class="pt-tier-body"><div class="pt-list">${rows}</div></div>
+    </div>`;
+  }).join("");
+  wrap.innerHTML = `<div class="pt-tiers">${tiersHtml}</div>${excludedNote}`;
+  wrap.querySelectorAll(".pt-tier-head").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tier = btn.closest(".pt-tier");
+      const open = tier.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+}
+
+function renderRecommendations(recs, hasAnyData) {
+  const wrap = W("recommendationWrap");
+  if (!hasAnyData) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <span class="emoji">✨</span>
+        아직 쌓인 기록이 없어 모든 조합의 예상 경쟁력이 동일합니다.<br>
+        이번 주는 자유롭게 조합해서 시작해 보세요 — 몇 주 뒤부터 추천 조합이 표시됩니다.
+      </div>`;
+    return;
+  }
+  let list = recs;
+  if (selectedPlayer) list = list.filter(r => r.a === selectedPlayer || r.b === selectedPlayer);
+  if (list.length === 0) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <span class="emoji">✨</span>
+        ${selectedPlayer}님과 관련된 추천 조합이 없습니다.
+      </div>`;
+    return;
+  }
+  const top5 = list.slice(0, 5);
+  wrap.innerHTML = `<div class="rec-list">${top5.map((r, idx) => `
+    <div class="rec-item ${idx === 0 ? "best" : ""}">
+      <div>
+        <div class="pair">${r.a} & ${r.b}${idx === 0 ? ` <span class="best-tag">BEST</span>` : ""}</div>
+        <div class="basis">${r.basis}</div>
+      </div>
+      <div class="score">${fmtPct(r.score)}</div>
+    </div>
+  `).join("")}</div>`;
+}
+
+function fmtTeam(team) {
+  return team.map(p => {
+    const guestTag = !isMemberName(p.name) ? `<span class="pos-tag" style="background:var(--seq-250);color:#204f8f;">게스트</span>` : "";
+    const posTag = p.position ? `<span class="pos-tag">${p.position === "백핸드" ? "백" : "포"}</span>` : "";
+    return `${p.name}${posTag}${guestTag}`;
+  }).join(" & ");
+}
+
+function renderRecentMatches() {
+  const wrap = W("recentMatchesWrap");
+  let list = matches.slice().reverse();
+  if (selectedPlayer) {
+    list = list.filter(m => teamNames(m.team1).includes(selectedPlayer) || teamNames(m.team2).includes(selectedPlayer));
+  }
+  if (list.length === 0) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <span class="emoji">📋</span>
+        ${selectedPlayer
+          ? `${selectedPlayer}님이 참여한 경기 기록이 없습니다.`
+          : `등록된 경기가 없습니다. 복식은 "8/22 박유진(포핸드)+김명희(백핸드) vs 이민지(포핸드)+송영주(백핸드), 6:3 박유진 팀 승"처럼, 단식은 "박유진 vs 문지원 6:3"처럼 알려주세요. 게스트가 참여했다면 이름을 그대로 알려주시면 기록에는 남지만 랭킹 집계에서는 제외됩니다. 무승부는 "4:4 무승부"처럼 알려주시면 기록만 남고 승률 계산에는 포함되지 않습니다.`}
+      </div>`;
+    return;
+  }
+  const RECENT_LIMIT = wrapPrefix ? 5 : 4;
+  const expandAll = showAllMatches && !wrapPrefix;
+  const visible = expandAll ? list : list.slice(0, RECENT_LIMIT);
+  const hiddenCount = list.length - visible.length;
+  const rows = visible.map(m => {
+    const resultLabel = m.winner === "draw"
+      ? `<span style="color:var(--text-muted);">무승부</span>`
+      : `${teamNames(m.winner === "team1" ? m.team1 : m.team2).join(" & ")} 승`;
+    return `
+    <tr>
+      <td class="num">${m.date}</td>
+      <td class="center"><span class="badge" style="${isDoubles(m) ? "" : "background:var(--text-muted);"}">${matchTypeLabel(m)}</span></td>
+      <td>${fmtTeam(m.team1)}</td>
+      <td class="center">vs</td>
+      <td>${fmtTeam(m.team2)}</td>
+      <td class="num">${m.score || `<span style="color:var(--text-muted);">기록 없음</span>`}</td>
+      <td>${resultLabel}</td>
+    </tr>`;
+  }).join("");
+  const toggleHtml = (!wrapPrefix && (hiddenCount > 0 || showAllMatches))
+    ? `<div style="text-align:center; margin-top:14px;">
+         <button class="toggle-btn" id="toggleMatchesBtn">${showAllMatches ? "최근 4경기만 보기" : `숨긴 기록 보기 (전체 ${list.length}경기)`}</button>
+       </div>`
+    : "";
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th class="num">날짜</th><th class="center">구분</th><th>팀 1</th><th></th><th>팀 2</th><th class="num">스코어</th><th>결과</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    ${toggleHtml}`;
+  if (!wrapPrefix && (hiddenCount > 0 || showAllMatches)) {
+    document.getElementById("toggleMatchesBtn").addEventListener("click", () => {
+      showAllMatches = !showAllMatches;
+      renderRecentMatches();
+    });
+  }
+}
+
+/* =========================================================
+   렌더링
+   ========================================================= */
+function fmtPct(rate) { return rate === null ? "-" : Math.round(rate * 100) + "%"; }
+
+function renderUpdated() {
+  document.getElementById("updatedLabel").textContent = "마지막 업데이트 " + LAST_UPDATED;
+}
+
+function renderFilterNote() {
+  const note = document.getElementById("filterNote");
+  const bar = document.querySelector(".filter-bar");
+  if (selectedPlayer) {
+    note.style.display = "block";
+    note.textContent = `현재 "${selectedPlayer}" 님과 관련된 정보만 표시 중입니다. 맨 앞 "${selectedPlayer} 대시보드" 탭에서 한 번에 볼 수 있습니다.`;
+  } else {
+    note.style.display = "none";
+  }
+  if (bar) bar.setAttribute("data-filter-label", selectedPlayer || "전체보기");
+}
+
+function renderStats(personalStats) {
+  const totalGames = matches.length;
+  const anySingles = personalStats.some(p => p.singles.games > 0);
+  if (selectedPlayer) {
+    const empty = { doubles: { games: 0, wins: 0, losses: 0, winRate: null, adjustedRate: 0.5, elo: ELO_START }, singles: { games: 0, wins: 0, losses: 0, winRate: null, adjustedRate: 0.5, elo: ELO_START } };
+    const p = personalStats.find(x => x.name === selectedPlayer) || empty;
+    const tiles = [
+      { label: "선택 회원", value: selectedPlayer },
+      { label: "복식 전적", value: p.doubles.games > 0 ? `${p.doubles.wins}승 ${p.doubles.losses}패` : "기록 없음" },
+      { label: "복식 Elo", value: p.doubles.games > 0 ? `${Math.round(p.doubles.elo)} (승률 ${fmtPct(p.doubles.winRate)} · 보정 ${fmtPct(p.doubles.adjustedRate)})` : "기록 없음", highlight: true },
+      { label: "단식 전적", value: p.singles.games > 0 ? `${p.singles.wins}승 ${p.singles.losses}패 · Elo ${Math.round(p.singles.elo)}` : "기록 없음" }
+    ];
+    document.getElementById("statRow").innerHTML = tiles.map(t => `
+      <div class="stat-tile ${t.highlight ? "highlight" : ""}">
+        <div class="label">${t.label}</div>
+        <div class="value">${t.value}</div>
+      </div>
+    `).join("");
+    return;
+  }
+  const played = personalStats.filter(p => p.doubles.games >= MIN_RANKING_GAMES_DOUBLES);
+  const top = played.slice().sort((a, b) => b.doubles.elo - a.doubles.elo || b.doubles.games - a.doubles.games)[0];
+  const tiles = [
+    { label: "클럽 회원", value: members.length + "명" },
+    { label: "누적 경기 수", value: totalGames + "경기" },
+    { label: "시즌 시작", value: SEASON_START },
+    { label: "현재 1위 (복식·Elo)", value: top ? `${top.name} (${Math.round(top.doubles.elo)})` : "기록 없음", small: true, highlight: true }
+  ];
+  if (anySingles) {
+    const playedSingles = personalStats.filter(p => p.singles.games > 0);
+    const topSingles = playedSingles.slice().sort((a, b) => b.singles.elo - a.singles.elo || b.singles.games - a.singles.games)[0];
+    tiles.push({ label: "현재 1위 (단식·Elo)", value: topSingles ? `${topSingles.name} (${Math.round(topSingles.singles.elo)})` : "기록 없음", small: true, highlight: true, full: true });
+  }
+  document.getElementById("statRow").innerHTML = tiles.map(t => `
+    <div class="stat-tile ${t.highlight ? "highlight" : ""}" style="${t.full ? "grid-column:1/-1;" : ""}">
+      <div class="label">${t.label}</div>
+      <div class="value ${t.small ? "small" : ""}">${t.value}</div>
+    </div>
+  `).join("");
+}
+
+/* bucket: "doubles" | "singles" — 개인 통계를 해당 종목 기준으로만 뽑아 랭킹 테이블 HTML을 만든다.
+   정렬 기준은 Elo 레이팅(상대 강약 반영)이며, 보정 승률과 게임 득실률은 참고용으로 함께 보여준다. */
+/* 순위 집계 최소 경기 수: 복식은 승패가 반영된 경기가 10경기 이상인 회원만 순위에 집계합니다.
+   (무승부는 경기 수에 포함되지 않음) 기준 미달 회원은 순위표에서만 빠지고, 개인 필터로 보면
+   전적을 그대로 확인할 수 있습니다. 단식은 경기 기회가 적어 최소 경기 수 기준을 적용하지 않습니다. */
+const MIN_RANKING_GAMES_DOUBLES = 10;
+const MIN_RANKING_GAMES_SINGLES = 0;
+function minRankingGames(bucket) { return bucket === "doubles" ? MIN_RANKING_GAMES_DOUBLES : MIN_RANKING_GAMES_SINGLES; }
+
+function renderRankingTable(personalStats, bucket, emptyMessage, playerEmptyMessage) {
+  const RANKING_LIMIT = 5;
+  const minGames = minRankingGames(bucket);
+  const playedAll = personalStats
+    .map(p => ({ name: p.name, role: p.role, ...p[bucket] }))
+    .filter(p => p.games > 0)
+    .sort((a, b) => b.elo - a.elo || b.games - a.games);
+  const rankedAll = playedAll.filter(p => p.games >= minGames);
+  const excludedCount = playedAll.length - rankedAll.length;
+  if (rankedAll.length === 0 && !(selectedPlayer && playedAll.some(p => p.name === selectedPlayer))) return `<div class="empty-state"><span class="emoji">🎾</span>${emptyMessage}</div>`;
+  // 화면에 보이는 Elo(반올림)가 같으면 같은 순위를 부여합니다 (표준 경쟁 순위: 1,2,2,4 …).
+  let rank = 0;
+  rankedAll.forEach((p, i) => {
+    const val = Math.round(p.elo);
+    if (i === 0 || val !== Math.round(rankedAll[i - 1].elo)) rank = i + 1;
+    p.rank = rank;
+  });
+  const eloValues = (rankedAll.length ? rankedAll : playedAll).map(p => p.elo);
+  const eloMin = Math.min(...eloValues), eloMax = Math.max(...eloValues);
+  const eloRange = Math.max(eloMax - eloMin, 1);
+  let list = rankedAll;
+  if (selectedPlayer) {
+    list = rankedAll.filter(p => p.name === selectedPlayer);
+    if (list.length === 0) {
+      const me = playedAll.find(p => p.name === selectedPlayer);
+      if (me) {
+        const eloBarPct = Math.max(6, Math.min(100, Math.round(((me.elo - eloMin) / eloRange) * 100)));
+        return `
+    <table>
+      <thead>
+        <tr>
+          <th class="center">순위</th><th>이름</th><th class="num">경기</th><th class="num">전적</th><th>Elo</th><th class="num">승률(보정)</th><th class="num">게임 득실률</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center"><span class="rank-num" style="color:var(--text-muted);">–</span></td>
+          <td>${me.name}${me.role ? ` <span class="badge">${me.role}</span>` : ""}</td>
+          <td class="num">${me.games}</td>
+          <td class="num">${me.wins}승 ${me.losses}패</td>
+          <td>
+            <div class="meter-cell">
+              <div class="meter-track"><div class="meter-fill" style="width:${eloBarPct}%"></div></div>
+              <span class="meter-pct">${Math.round(me.elo)}</span>
+            </div>
+          </td>
+          <td class="num" style="color:var(--text-muted);">${fmtPct(me.winRate)} <span style="color:var(--text-muted);">(보정 ${fmtPct(me.adjustedRate)})</span></td>
+          <td class="num" style="color:var(--text-muted);">${fmtPct(me.gameRate)}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:10px;">${bucket === "doubles" ? "복식" : "단식"} ${minGames}경기 이상부터 순위에 집계됩니다 (현재 ${me.games}경기).</div>`;
+      }
+    }
+    if (list.length === 0) return `<div class="empty-state"><span class="emoji">🎾</span>${playerEmptyMessage}</div>`;
+  }
+  const shown = selectedPlayer ? list : list.slice(0, RANKING_LIMIT);
+  const hiddenCount = selectedPlayer ? 0 : rankedAll.length - shown.length;
+  const rows = shown.map(p => {
+    const isTop = p.rank === 1;
+    const eloBarPct = Math.max(6, Math.round(((p.elo - eloMin) / eloRange) * 100));
+    return `
+    <tr class="${isTop ? "top-rank" : ""}">
+      <td class="center"><span class="rank-num ${isTop ? "rank-1" : ""}">${isTop ? "🏆" : p.rank}</span></td>
+      <td>${p.name}${p.role ? ` <span class="badge">${p.role}</span>` : ""}</td>
+      <td class="num">${p.games}</td>
+      <td class="num">${p.wins}승 ${p.losses}패</td>
+      <td>
+        <div class="meter-cell">
+          <div class="meter-track"><div class="meter-fill" style="width:${eloBarPct}%"></div></div>
+          <span class="meter-pct">${Math.round(p.elo)}</span>
+        </div>
+      </td>
+      <td class="num" style="color:var(--text-muted);">${fmtPct(p.winRate)} <span style="color:var(--text-muted);">(보정 ${fmtPct(p.adjustedRate)})</span></td>
+      <td class="num" style="color:var(--text-muted);">${fmtPct(p.gameRate)}</td>
+    </tr>`;
+  }).join("");
+  const notes = [];
+  if (hiddenCount > 0) notes.push(`상위 ${RANKING_LIMIT}명만 표시됩니다 (전체 ${rankedAll.length}명 중)`);
+  const footnote = notes.length
+    ? `<div style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:10px; line-height:1.6;">${notes.join("<br>")}</div>`
+    : "";
+  return `
+    <table>
+      <thead>
+        <tr>
+          <th class="center">순위</th><th>이름</th><th class="num">경기</th><th class="num">전적</th><th>Elo</th><th class="num">승률(보정)</th><th class="num">게임 득실률</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    ${footnote}`;
+}
+
+function renderPersonalRanking(personalStats) {
+  const wrap = W("personalRankingWrap");
+  const anyDoubles = personalStats.some(p => p.doubles.games > 0);
+  const anySingles = personalStats.some(p => p.singles.games > 0);
+  if (!anyDoubles && !anySingles) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <span class="emoji">🎾</span>
+        아직 기록된 경기가 없습니다. 이번 주 경기 결과를 알려주시면 순위가 계산됩니다.
+      </div>`;
+    return;
+  }
+  const doublesHtml = renderRankingTable(
+    personalStats, "doubles",
+    "아직 기록된 복식 경기가 없습니다.",
+    `${selectedPlayer}님은 아직 기록된 복식 경기가 없습니다.`
+  );
+  let singlesSection = "";
+  if (anySingles) {
+    const singlesHtml = renderRankingTable(
+      personalStats, "singles",
+      "아직 기록된 단식 경기가 없습니다.",
+      `${selectedPlayer}님은 아직 기록된 단식 경기가 없습니다.`
+    );
+    singlesSection = `
+      <div style="margin-top:22px; padding-top:18px; border-top:1px dashed var(--gridline);">
+        <div style="font-weight:700; font-size:13.5px; margin-bottom:10px;">단식 개인 랭킹</div>
+        ${singlesHtml}
+      </div>`;
+  }
+  const metricInfo = `
+    <details class="metric-info">
+      <summary>Elo·승률(보정)·게임 득실률이 뭔가요?</summary>
+      <div class="metric-info-body">
+        <b>Elo</b> — 체스·UTR(아마추어 테니스 레이팅)에서 쓰는 방식과 같은 원리로 순위를 매깁니다. 모두 ${ELO_START}점에서 시작해서, <b>강한 상대를 이기면 점수가 많이 오르고 약한 상대에게 지면 조금만 내려갑니다</b>. 경기 수와 상대 수준을 함께 반영하기 때문에 단순 승률보다 정확한 실력 순위를 보여줍니다.<br>
+        <b>승률(보정)</b> — 경기 수가 적을수록 평균인 50% 쪽으로 살짝 당겨 계산한 값이에요. 예를 들어 1경기 1승(원 승률 100%)은 우연일 수 있으니 보정 승률은 더 낮게 나옵니다. 괄호 밖의 원 승률과 비교해 보세요.<br>
+        <b>게임 득실률</b> — 이기고 진 경기 수가 아니라, 실제 게임 스코어(예: 6:3)의 격차를 반영한 지표입니다.
+      </div>
+    </details>`;
+  wrap.innerHTML = `
+    ${metricInfo}
+    <div style="font-weight:700; font-size:13.5px; margin-bottom:10px;">복식 개인 랭킹</div>
+    ${doublesHtml}
+    ${singlesSection}`;
+}
+
+function renderPositionPersonal(positionStats) {
+  const wrap = W("positionPersonalWrap");
+  const anyGames = positionStats.some(p => p.forehand.games > 0 || p.backhand.games > 0);
+  if (!anyGames) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <span class="emoji">🎾</span>
+        아직 포지션이 기록된 경기가 없습니다. 경기 결과를 알려주실 때 포핸드/백핸드도 함께 알려주세요.
+      </div>`;
+    return;
+  }
+  let sorted = positionStats
+    .filter(p => p.forehand.games > 0 || p.backhand.games > 0)
+    .sort((a, b) => (b.forehand.games + b.backhand.games) - (a.forehand.games + a.backhand.games));
+  if (selectedPlayer) {
+    sorted = sorted.filter(p => p.name === selectedPlayer);
+    if (sorted.length === 0) {
+      wrap.innerHTML = `
+        <div class="empty-state">
+          <span class="emoji">🎾</span>
+          ${selectedPlayer}님은 아직 포지션이 기록된 경기가 없습니다.
+        </div>`;
+      return;
+    }
+  }
+  const fmtEdge = e => {
+    if (e === null) return "";
+    const v = Math.round(e * 100);
+    return `<span class="pos-sub ${v >= 3 ? "up" : ""}">기대 대비 ${v > 0 ? "+" : ""}${v}%p</span>`;
+  };
+  const slotCell = s => s.games === 0
+    ? `<td class="num">-</td>`
+    : `<td class="num">${s.games}경기 · ${fmtPct(s.adjRate)}${fmtEdge(s.edge)}</td>`;
+  const rows = sorted.map(p => {
+    const f = p.forehand, b = p.backhand, total = f.games + b.games;
+    const share = f.games / total;
+    let main, mainClass = "soft";
+    if (share >= 0.6) main = `포핸드 ${Math.round(share * 100)}%`;
+    else if (share <= 0.4) main = `백핸드 ${Math.round((1 - share) * 100)}%`;
+    else { main = "균형"; mainClass = "mute"; }
+    let verdict, vClass = "mute";
+    if (f.games >= POS_MIN_GAMES && b.games >= POS_MIN_GAMES) {
+      const gap = f.edge - b.edge;
+      if (gap >= POS_MIN_GAP) { verdict = "포핸드 우위"; vClass = ""; }
+      else if (gap <= -POS_MIN_GAP) { verdict = "백핸드 우위"; vClass = ""; }
+      else verdict = "차이 미미";
+    } else verdict = "표본 부족";
+    return `
+    <tr>
+      <td>${p.name}${p.role ? ` <span class="badge">${p.role}</span>` : ""}</td>
+      <td class="center"><span class="badge ${mainClass}">${main}</span><span class="pos-sub">${total}경기</span></td>
+      ${slotCell(f)}
+      ${slotCell(b)}
+      <td class="center"><span class="badge ${vClass}">${verdict}</span></td>
+    </tr>`;
+  }).join("");
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>이름</th><th class="center">주 포지션(출전 비중)</th><th class="num">포핸드 (보정 승률)</th>
+          <th class="num">백핸드 (보정 승률)</th><th class="center">승률 우위</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+/* 조합별 최적 포지션 배치: 같은 두 사람이 포핸드/백핸드를 바꿔 뛴 성적을 비교합니다.
+   배치별 승률은 표본 수를 보정한 값(adjustedRate)으로 비교하고, 두 배치 모두 PAIRPOS_MIN_GAMES 경기 이상이며
+   보정 승률 격차가 PAIRPOS_MIN_GAP 이상일 때만 "추천 배치"로 판정합니다. 합쳐서 2경기 미만 함께 뛴 조합은 제외합니다. */
+const PAIRPOS_MIN_GAMES = 3;
+const PAIRPOS_MIN_GAP = 0.15;
+function renderPositionPair(pairPositionStats) {
+  const wrap = W("positionPairWrap");
+  const totalGames = p => p.arrangements.reduce((sum, a) => sum + a.games, 0);
+  const qualified = pairPositionStats.filter(p => totalGames(p) >= PARTNERSHIP_MIN_GAMES);
+  const excludedCount = pairPositionStats.length - qualified.length;
+  let list = qualified;
+  if (selectedPlayer) list = list.filter(p => p.players.includes(selectedPlayer));
+  const excludedNote = (!selectedPlayer && excludedCount > 0)
+    ? `<div style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:10px;">함께 뛴 경기가 1경기뿐인 조합 ${excludedCount}개는 집계에서 제외했습니다.</div>` : "";
+  if (list.length === 0) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <span class="emoji">🔄</span>
+        ${selectedPlayer
+          ? `${selectedPlayer}님이 아직 2경기 이상 함께 뛴 포지션별 조합 기록이 없습니다.`
+          : "아직 2경기 이상 함께 뛴 조합이 없습니다. 같은 두 사람이 포지션을 바꿔서도 몇 번 뛰어보면 최적 배치를 비교해드립니다."}
+      </div>${excludedNote}`;
+    return;
+  }
+  const items = list.map(p => {
+    const arrs = p.arrangements.map(a => ({ ...a, adj: adjustedRate(a.wins, a.games) })).sort((x, y) => y.adj - x.adj || y.games - x.games);
+    const both = arrs.length >= 2 && arrs[0].games >= PAIRPOS_MIN_GAMES && arrs[1].games >= PAIRPOS_MIN_GAMES;
+    const gap = arrs.length >= 2 ? arrs[0].adj - arrs[1].adj : 0;
+    const cat = both ? (gap >= PAIRPOS_MIN_GAP ? "clear" : "close") : "short";
+    return { players: p.players, arrs, gap, cat, total: totalGames(p) };
+  });
+  const PP_TIERS = [
+    { id: "t100", cat: "clear", label: "배치 차이 뚜렷", desc: "두 배치 모두 3경기 이상, 보정 승률 격차 15%p 이상", open: true },
+    { id: "t70",  cat: "close", label: "차이 미미", desc: "두 배치 모두 3경기 이상이지만 격차 15%p 미만" },
+    { id: "t60",  cat: "short", label: "비교 부족", desc: "한 배치만 뛰었거나 배치별 3경기 미만" }
+  ];
+  const lineOf = (a, best, rec) => {
+    const pct = Math.round(a.winRate * 100);
+    return `
+      <div class="pp-arr ${best ? "best" : ""}">
+        <div class="pp-label">${a.forehandName}<span class="pos-tag">포</span> · ${a.backhandName}<span class="pos-tag">백</span>${best && rec ? '<span class="pp-rec">추천</span>' : ""}</div>
+        <div class="pt-bar"><div class="pt-bar-fill" style="width:${pct}%"></div></div>
+        <div class="pp-val">${pct}% · ${a.games}경기</div>
+      </div>`;
+  };
+  const tiersHtml = PP_TIERS.map((t, i) => {
+    let group = items.filter(x => x.cat === t.cat);
+    group = t.cat === "clear" ? group.sort((x, y) => y.gap - x.gap) : group.sort((x, y) => y.total - x.total);
+    const rows = group.map(x => `
+      <div class="pp-row">
+        <div class="pp-arrs">${x.arrs.map((a, k) => lineOf(a, k === 0 && x.arrs.length > 1, t.cat === "clear")).join("")}</div>
+        ${t.cat === "clear" ? `<div class="pp-gap">+${Math.round(x.gap * 100)}%p<small>보정 격차</small></div>` : `<div class="pp-note">${x.arrs.length < 2 ? "한 배치만" : ""}</div>`}
+      </div>`).join("");
+    const empty = group.length === 0;
+    return `
+    <div class="pt-tier ${t.id} ${empty ? "empty" : (t.open ? "open" : "")}" style="--d:${i * 120}ms">
+      <button type="button" class="pt-tier-head" aria-expanded="${!empty && t.open ? "true" : "false"}" ${empty ? "disabled" : ""}>
+        <div class="pt-tier-main">
+          <span class="pt-tag ${t.id}">${t.label}</span>
+          <div class="pt-tier-sub">${t.desc}${empty ? " · 해당 조합 없음" : ""}</div>
+        </div>
+        <div class="pt-tier-count">${group.length}<small>조합</small></div>
+        <span class="pt-chev"></span>
+      </button>
+      <div class="pt-tier-body"><div>${rows}</div></div>
+    </div>`;
+  }).join("");
+  wrap.innerHTML = `<div class="pt-tiers">${tiersHtml}</div>${excludedNote}`;
+  wrap.querySelectorAll(".pt-tier-head").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tier = btn.closest(".pt-tier");
+      const open = tier.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
+}
+
+function renderRoster() {
+  document.getElementById("rosterGrid").innerHTML = members.map(m => `
+    <div class="roster-card ${m.name === selectedPlayer ? "selected" : ""}">
+      <div class="name">${m.name}</div>
+      <div class="role">${m.role || "회원"}</div>
+    </div>
+  `).join("");
+}
+
+function renderMeBoard(personalStats, positionStats, partnershipStats, pairPositionStats, recs) {
+  const el = document.getElementById("meBoard");
+  if (!selectedPlayer) { el.innerHTML = ""; return; }
+  const name = selectedPlayer;
+  const me = personalStats.find(p => p.name === name);
+  if (!me) { el.innerHTML = ""; return; }
+  const member = members.find(m => m.name === name);
+  const d = me.doubles, s = me.singles;
+  const ranked = personalStats.filter(p => p.doubles.games >= MIN_RANKING_GAMES_DOUBLES).sort((a, b) => b.doubles.elo - a.doubles.elo);
+  const idx = ranked.findIndex(p => p.name === name);
+  const rankText = idx >= 0 ? `복식 ${idx + 1}위 / ${ranked.length}명` : `순위 집계 전 (${d.games}/${MIN_RANKING_GAMES_DOUBLES}경기)`;
+  const wr = d.winRate === null ? 0 : d.winRate;
+  const off = (263.9 * (1 - wr)).toFixed(1);
+  const gameRate = d.gameRate === null ? "-" : fmtPct(d.gameRate);
+  const singlesChip = s.games > 0 ? `<span class="me-chip">단식 <b>${s.wins}승 ${s.losses}패</b> · Elo ${Math.round(s.elo)}</span>` : "";
+
+  // 파트너
+  const partners = partnershipStats.filter(p => p.players.includes(name) && p.games >= PARTNERSHIP_MIN_GAMES)
+    .sort((x, y) => adjustedRate(y.wins, y.games) - adjustedRate(x.wins, x.games) || y.games - x.games);
+  const partnerOf = p => p.players.find(n => n !== name);
+  const tierCount = id => partners.filter(p => PARTNERSHIP_TIERS.find(t => t.id === id).test(p.winRate)).length;
+  const pLine = (p, i) => {
+    const pct = Math.round(p.winRate * 100);
+    return `<div class="me-line"><span class="nm">${partnerOf(p)}</span><div class="pt-bar"><div class="pt-bar-fill" style="width:${pct}%; --d:${i * 80}ms"></div></div><span class="pc">${pct}%</span></div>
+            <div class="me-sub" style="margin:-3px 0 4px;">${p.wins}승 ${p.losses}패 · ${p.games}경기</div>`;
+  };
+  const partnerHtml = partners.length === 0
+    ? `<div class="me-sub">2경기 이상 함께 뛴 조합이 아직 없습니다.</div>`
+    : `<div class="me-tiers">${PARTNERSHIP_TIERS.map(t => `<span class="pt-tag ${t.id}">${t.label} ${tierCount(t.id)}</span>`).join("")}</div>
+       ${partners.slice(0, 3).map(pLine).join("")}
+       ${partners.length > 3 ? `<details class="me-more"><summary>전체 ${partners.length}조합 보기</summary>${partners.slice(3).map((p, i) => pLine(p, i)).join("")}</details>` : ""}`;
+
+  // 포지션
+  const pos = positionStats.find(p => p.name === name);
+  const f = pos ? pos.forehand : { games: 0 }, b = pos ? pos.backhand : { games: 0 };
+  let posHtml = `<div class="me-sub">포지션이 기록된 경기가 없습니다.</div>`;
+  if (f.games + b.games > 0) {
+    const tot = f.games + b.games, fp = Math.round(f.games / tot * 100);
+    let verdict = "표본 부족";
+    if (f.games >= POS_MIN_GAMES && b.games >= POS_MIN_GAMES) {
+      const gap = f.edge - b.edge;
+      verdict = gap >= POS_MIN_GAP ? "포핸드 우위" : gap <= -POS_MIN_GAP ? "백핸드 우위" : "차이 미미";
+    }
+    const side = (label, x) => x.games === 0 ? `<div><div class="k">${label}</div><div class="v">-</div></div>`
+      : `<div><div class="k">${label} ${x.games}경기</div><div class="v">${fmtPct(x.adjRate)} <span style="font-weight:600;color:var(--text-muted);font-size:11px;">기대 ${x.edge >= 0 ? "+" : ""}${Math.round(x.edge * 100)}%p</span></div></div>`;
+    // 이 선수가 포함된 조합 중 배치 차이가 뚜렷한 곳
+    const clear = pairPositionStats.filter(p => p.players.includes(name)).map(p => {
+      const arrs = p.arrangements.map(a => ({ ...a, adj: adjustedRate(a.wins, a.games) })).sort((x, y) => y.adj - x.adj);
+      if (arrs.length < 2 || arrs[0].games < PAIRPOS_MIN_GAMES || arrs[1].games < PAIRPOS_MIN_GAMES) return null;
+      const gap = arrs[0].adj - arrs[1].adj;
+      return gap >= PAIRPOS_MIN_GAP ? { a: arrs[0], gap } : null;
+    }).filter(Boolean).sort((x, y) => y.gap - x.gap).slice(0, 2);
+    posHtml = `
+      <div class="split"><div class="f" style="width:${Math.max(fp, 14)}%">포 ${fp}%</div><div class="b" style="width:${Math.max(100 - fp, 14)}%">백 ${100 - fp}%</div></div>
+      <div class="pos-two">${side("포핸드", f)}${side("백핸드", b)}</div>
+      <div style="margin-top:8px;"><span class="badge ${verdict === "포핸드 우위" || verdict === "백핸드 우위" ? "" : "mute"}">${verdict}</span></div>
+      ${clear.map(c => `<div class="me-sub" style="margin-top:6px;">추천 배치 · ${c.a.forehandName}<span class="pos-tag">포</span> ${c.a.backhandName}<span class="pos-tag">백</span> (+${Math.round(c.gap * 100)}%p)</div>`).join("")}`;
+  }
+
+  // 추천
+  const myRecs = recs.filter(r => r.a === name || r.b === name).slice(0, 3);
+  const recHtml = myRecs.length === 0 ? `<div class="me-sub">추천 조합이 없습니다.</div>`
+    : myRecs.map((r, i) => {
+        const pct = Math.round(r.score * 100);
+        return `<div class="me-line"><span class="nm">${r.a === name ? r.b : r.a}${i === 0 ? ' <span class="best-tag">BEST</span>' : ""}</span><div class="pt-bar"><div class="pt-bar-fill" style="width:${pct}%; --d:${i * 80}ms"></div></div><span class="pc">${pct}%</span></div>
+                <div class="me-sub" style="margin:-3px 0 4px;">${r.basis}</div>`;
+      }).join("");
+
+  // 최근 5경기
+  const mine = matches.slice().reverse().filter(m => teamNames(m.team1).includes(name) || teamNames(m.team2).includes(name)).slice(0, 5);
+  const rcTiles = mine.map((m, i) => {
+    const myTeam = teamNames(m.team1).includes(name) ? "team1" : "team2";
+    const res = m.winner === "draw" ? "d" : (m.winner === myTeam ? "w" : "l");
+    const mates = teamNames(m[myTeam]).filter(n => n !== name);
+    const opp = teamNames(myTeam === "team1" ? m.team2 : m.team1);
+    const label = mates.length ? `w.${mates[0]}` : "단식";
+    const score = m.score ? (myTeam === "team1" ? m.score : m.score.split(":").reverse().join(":")) : "기록 없음";
+    return `<div class="rc ${res}" style="--d:${i * 90}ms" title="${m.date} · vs ${opp.join(" & ")}">
+      <div class="dot">${res === "w" ? "승" : res === "l" ? "패" : "무"}</div>
+      <div class="sc">${score}</div><div class="pn">${label}</div><div class="dt">${m.date.slice(5).replace("-", "/")}</div></div>`;
+  }).join("");
+  const mw = mine.filter(m => m.winner !== "draw" && m.winner === (teamNames(m.team1).includes(name) ? "team1" : "team2")).length;
+  const ml = mine.filter(m => m.winner !== "draw").length - mw;
+
+  el.innerHTML = `
+    <div class="me-card hero wide" style="--d:0ms">
+      <div class="me-hero-in">
+        <div class="ring"><svg viewBox="0 0 104 104"><circle class="ring-bg" cx="52" cy="52" r="42"/><circle class="ring-fg" cx="52" cy="52" r="42" style="--off:${off}"/></svg>
+          <div class="ring-c"><b>${fmtPct(d.winRate)}</b><span>복식 승률</span></div></div>
+        <div class="me-hero-main">
+          <div class="me-name">${name}${member && member.role ? ` <span class="badge">${member.role}</span>` : ""}</div>
+          <div class="me-elo"><span class="me-count" data-target="${Math.round(d.elo)}">${Math.round(d.elo)}</span><small>Elo</small></div>
+          <div class="me-sub" style="font-size:12.5px; margin-top:0;">${rankText}</div>
+          <div class="me-chips">
+            <span class="me-chip">전적 <b>${d.wins}승 ${d.losses}패</b></span>
+            <span class="me-chip">보정 승률 <b>${fmtPct(d.adjustedRate)}</b></span>
+            <span class="me-chip">게임 득실률 <b>${gameRate}</b></span>
+            ${singlesChip}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="me-card" style="--d:100ms"><div class="me-title">파트너십</div>${partnerHtml}</div>
+    <div class="me-card" style="--d:200ms"><div class="me-title">포지션</div>${posHtml}</div>
+    <div class="me-card" style="--d:300ms"><div class="me-title">추천 페어링</div>${recHtml}</div>
+    <div class="me-card" style="--d:400ms"><div class="me-title"><span>최근 ${mine.length}경기</span><span style="font-weight:600;">${mw}승 ${ml}패</span></div>${rcTiles || '<div class="me-sub">경기 기록이 없습니다.</div>'}</div>`;
+  // 최근 경기 타일은 카드 안에서 5열 그리드로
+  const lastCard = el.lastElementChild;
+  if (rcTiles) { const row = document.createElement("div"); row.className = "recent-row"; Array.from(lastCard.querySelectorAll(".rc")).forEach(n => row.appendChild(n)); lastCard.appendChild(row); }
+}
+
+/* =========================================================
+   익명 피드백 (Google Apps Script 웹 앱 연동)
+   - 피드백 데이터는 구글시트에만 저장되고, 이 페이지는 이름+비밀번호로 서버에 요청만 합니다.
+   - 비밀번호는 메모리에만 두며(새로고침하면 다시 입력), 브라우저 저장소에는 저장하지 않습니다.
+   - GitHub 페이지에서만 동작합니다(아티팩트 등 외부 통신이 막힌 환경에서는 안내 문구가 나옵니다).
+   ========================================================= */
+const FEEDBACK_API = "https://script.google.com/macros/s/AKfycbxXpDlNZ1sa8BG5ahGGbLfhQ-yV1EFdAVew6tMn5khaBOD8JjrY_is3grm2Uaf2Bz3H/exec";
+const FEEDBACK_GATE_ME_TAB = true;   // true: 이번 주 피드백을 입력해야 "내 대시보드" 탭이 열림 (false로 바꾸면 해제)
+const FB_ADMIN = "관리자";
+const FB_RATINGS = ["강점", "보통", "보완 필요"];
+const FB_MIN_RATERS = 3;
+const FB_MAX_COMMENT = 60;
+const FB_SKILLS = {
+  "서브": ["속도가 느림","코스가 단조로움","더블폴트가 잦음","안정성이 부족함"],
+  "리턴": ["깊이가 얕음","타이밍이 늦음","코스가 단조로움","서브 공략이 어려움"],
+  "포핸드": ["안정성이 부족함","파워가 부족함","코스가 단조로움","준비 자세가 늦음"],
+  "백핸드": ["안정성이 부족함","파워가 부족함","코스가 단조로움","준비 자세가 늦음"],
+  "발리·네트": ["포치가 소극적임","안정성이 부족함","깊이가 부족함","네트 이동이 늦음"],
+  "콜·포지셔닝": ["중앙 공 처리가 불명확함","콜이 적음","위치가 겹침","파트너와 간격이 어긋남"]
+};
+const fb = { user: null, pin: null, isAdmin: false, status: null, target: null, draft: {}, profile: null,
+             admin: null, adminTarget: null, busy: false, msg: null, netError: false, loginName: "" };
+
+function fbEsc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function fbErrText(r) {
+  switch (r && r.error) {
+    case "bad_credentials": return "이름 또는 비밀번호가 맞지 않습니다." + (r.remaining !== undefined ? ` (남은 시도 ${r.remaining}회)` : "");
+    case "locked": return `비밀번호를 여러 번 틀려 잠겼습니다. 약 ${r.retryMinutes || 15}분 뒤에 다시 시도해 주세요.`;
+    case "pin_not_issued": return "아직 비밀번호가 발급되지 않았습니다. 회장에게 문의해 주세요.";
+    case "give_feedback_first": return "이번 주 피드백을 1명 이상 입력하면 내가 받은 피드백을 볼 수 있습니다.";
+    case "banned_word": return `${r.skill || "코멘트"}에 쓸 수 없는 표현이 있습니다. 고쳤으면 하는 점을 제안 형태로 바꿔 주세요.`;
+    case "comment_too_long": return `코멘트는 ${FB_MAX_COMMENT}자 이내로 적어 주세요.`;
+    case "bad_target": return "평가할 수 없는 대상입니다.";
+    case "network": return "서버에 연결할 수 없습니다. GitHub 페이지 주소에서 접속했는지, 인터넷 연결이 되어 있는지 확인해 주세요.";
+    default: return "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  }
+}
+async function fbPost(payload) {
+  try {
+    const res = await fetch(FEEDBACK_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    return await res.json();
+  } catch (e) { return { ok: false, error: "network" }; }
+}
+function fbSetMsg(type, text) { fb.msg = text ? { type, text } : null; }
+
+async function fbLogin(name, pin) {
+  if (!name) { fbSetMsg("err", "이름을 선택해 주세요."); return; }
+  if (!/^\d{4}$/.test(pin)) { fbSetMsg("err", "비밀번호는 숫자 4자리입니다."); return; }
+  fb.busy = true; fb.loginName = name; fbSetMsg(null); renderFeedback();
+  const isAdmin = name === FB_ADMIN;
+  const r = await fbPost(isAdmin ? { action: "adminOverview", name, pin } : { action: "status", name, pin });
+  fb.busy = false;
+  fb.netError = !!(r && r.error === "network");
+  if (r && r.ok) {
+    fb.user = name; fb.pin = pin; fb.isAdmin = isAdmin; fb.profile = null; fb.target = null; fb.draft = {};
+    if (isAdmin) { fb.admin = r; fb.adminTarget = r.members[0] ? r.members[0].name : null; } else { fb.status = r; }
+    fbSetMsg(null);
+  } else fbSetMsg("err", fbErrText(r));
+  renderFeedback(); render();
+}
+function fbLogout() {
+  Object.assign(fb, { user: null, pin: null, isAdmin: false, status: null, target: null, draft: {}, profile: null, admin: null, adminTarget: null, msg: null, loginName: "" });
+  renderFeedback(); render();
+}
+async function fbRefreshStatus() {
+  const r = await fbPost({ action: "status", name: fb.user, pin: fb.pin });
+  if (r && r.ok) fb.status = r;
+}
+async function fbSubmit() {
+  const items = Object.keys(fb.draft).filter(s => fb.draft[s] && fb.draft[s].rating).map(s => ({ skill: s, rating: fb.draft[s].rating, tags: fb.draft[s].tags || [], comment: fb.draft[s].comment || "" }));
+  if (!fb.target) return;
+  if (items.length === 0) { fbSetMsg("err", "평가할 항목을 1개 이상 선택해 주세요."); renderFeedback(); return; }
+  fb.busy = true; fbSetMsg(null); renderFeedback();
+  const r = await fbPost({ action: "submit", name: fb.user, pin: fb.pin, target: fb.target, items });
+  if (r && r.ok) {
+    const who = fb.target;
+    fb.draft = {}; fb.target = null;
+    await fbRefreshStatus();
+    fbSetMsg("ok", `${who}님에 대한 피드백 ${r.saved}개 항목을 익명으로 보냈습니다.`);
+  } else fbSetMsg("err", fbErrText(r));
+  fb.busy = false; renderFeedback(); render();
+}
+async function fbLoadProfile() {
+  fb.busy = true; fbSetMsg(null); renderFeedback();
+  const r = await fbPost({ action: "myProfile", name: fb.user, pin: fb.pin });
+  fb.busy = false;
+  if (r && r.ok) fb.profile = r; else fbSetMsg("err", fbErrText(r));
+  renderFeedback();
+}
+async function fbAdminRefresh() {
+  fb.busy = true; renderFeedback();
+  const r = await fbPost({ action: "adminOverview", name: fb.user, pin: fb.pin });
+  fb.busy = false;
+  if (r && r.ok) { fb.admin = r; fbSetMsg("ok", "최신 내용으로 새로 불러왔습니다."); } else fbSetMsg("err", fbErrText(r));
+  renderFeedback();
+}
+
+function fbSkillCard(s) {
+  if (s.hidden) return `<div class="fb-skill locked"><b>${fbEsc(s.skill)}</b><span>평가 ${s.raters}건 · ${FB_MIN_RATERS}건 이상부터 공개됩니다</span></div>`;
+  if (!s.raters) return `<div class="fb-skill locked"><b>${fbEsc(s.skill)}</b><span>평가 없음</span></div>`;
+  const d = s.dist, t = s.raters, pc = n => (n / t * 100).toFixed(1);
+  const tags = Object.keys(s.tags || {}).sort((a, b) => s.tags[b] - s.tags[a]).map(k => `<span class="fb-tag">${fbEsc(k)} ×${s.tags[k]}</span>`).join("");
+  const quotes = (s.comments || []).map(c => `<li>${fbEsc(c)}</li>`).join("");
+  return `<div class="fb-skill">
+    <div class="fb-skill-head"><b>${fbEsc(s.skill)}</b><span>평가 ${t}건</span></div>
+    <div class="fb-dist"><i class="g" style="width:${pc(d["강점"])}%"></i><i class="m" style="width:${pc(d["보통"])}%"></i><i class="w" style="width:${pc(d["보완 필요"])}%"></i></div>
+    <div class="fb-legend">강점 ${d["강점"]} · 보통 ${d["보통"]} · 보완 필요 ${d["보완 필요"]}</div>
+    ${tags ? `<div class="fb-tags">${tags}</div>` : ""}
+    ${quotes ? `<ul class="fb-quotes">${quotes}</ul>` : ""}
+  </div>`;
+}
+
+function renderFeedback() {
+  const wrap = document.getElementById("feedbackWrap");
+  if (!wrap) return;
+  const msg = fb.msg ? `<div class="fb-msg ${fb.msg.type}">${fbEsc(fb.msg.text)}</div>` : "";
+  if (!fb.user) {
+    const opts = `<option value="">이름 선택</option>` + members.map(m => `<option value="${fbEsc(m.name)}" ${fb.loginName === m.name ? "selected" : ""}>${fbEsc(m.name)}</option>`).join("") + `<option value="${FB_ADMIN}" ${fb.loginName === FB_ADMIN ? "selected" : ""}>${FB_ADMIN}</option>`;
+    wrap.innerHTML = `<div class="fb-card">
+      <h3>익명 피드백</h3>
+      <p class="fb-desc">이번 주 함께 뛴 회원에게 기술 항목별 피드백을 남기면, 내가 받은 피드백과 내 기록(내 대시보드)을 볼 수 있습니다. 작성자는 누구에게도 공개되지 않으며, 한 항목에 평가가 ${FB_MIN_RATERS}건 이상 쌓여야 본인에게 결과가 보입니다. 비밀번호는 회장에게 개별로 받은 4자리 숫자입니다.</p>
+      <div class="fb-login">
+        <div><label for="fbName">이름</label><select id="fbName" class="fb-select">${opts}</select></div>
+        <div><label for="fbPin">비밀번호(4자리)</label><input id="fbPin" class="fb-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"></div>
+        <button class="fb-btn" data-fb="login" ${fb.busy ? "disabled" : ""}>${fb.busy ? "확인 중..." : "들어가기"}</button>
+      </div>${msg}</div>`;
+    return;
+  }
+  if (fb.isAdmin) {
+    const a = fb.admin, m = a.members.find(x => x.name === fb.adminTarget) || a.members[0];
+    const sel = a.members.map(x => `<option value="${fbEsc(x.name)}" ${x.name === m.name ? "selected" : ""}>${fbEsc(x.name)}</option>`).join("");
+    wrap.innerHTML = `<div class="fb-bar"><div class="fb-who">관리자<small>이번 주 피드백 입력 ${a.thisWeekGivers}명 · 최근 ${a.windowWeeks}주 기준</small></div>
+        <div><button class="fb-btn ghost" data-fb="admin-refresh" ${fb.busy ? "disabled" : ""}>새로고침</button> <button class="fb-btn ghost" data-fb="logout">로그아웃</button></div></div>
+      ${msg}
+      <div class="fb-card"><h3>회원별 평가 요약</h3>
+        <p class="fb-desc">작성자는 표시되지 않습니다. 관리자 화면에서는 평가가 ${FB_MIN_RATERS}건 미만인 항목도 보입니다. 이 화면을 회원에게 보여주지 마세요.</p>
+        <select id="fbAdminTarget" class="fb-select" style="max-width:220px;margin-bottom:10px;">${sel}</select>
+        ${m.skills.map(fbSkillCard).join("")}</div>`;
+    return;
+  }
+  const st = fb.status || { givenThisWeek: false, givenTargets: [], weekStart: "" };
+  const done = {}; (st.givenTargets || []).forEach(n => { done[n] = true; });
+  const targets = members.filter(x => x.name !== fb.user).map(x => `<button class="fb-target ${done[x.name] ? "done" : ""} ${fb.target === x.name ? "sel" : ""}" data-fb="pick" data-t="${fbEsc(x.name)}">${done[x.name] ? "✓ " : ""}${fbEsc(x.name)}</button>`).join("");
+  let form = "";
+  if (fb.target) {
+    form = `<div class="fb-card"><h3>${fbEsc(fb.target)}님에 대한 피드백</h3>
+      <p class="fb-desc">평가하고 싶은 항목만 골라 주세요(안 고른 항목은 저장되지 않습니다). "보완 필요"를 고르면 사유와 한 줄 제안을 적을 수 있습니다. 같은 주에 다시 보내면 이전 내용을 덮어씁니다.</p>
+      ${Object.keys(FB_SKILLS).map(s => {
+        const d = fb.draft[s] || {}, tags = d.tags || [];
+        const seg = FB_RATINGS.map(r => `<button data-fb="rate" data-s="${fbEsc(s)}" data-r="${r}" class="${d.rating === r ? "on" : ""}">${r}</button>`).join("");
+        let more = "";
+        if (d.rating === "보완 필요") {
+          more = `<div class="fb-chips">${FB_SKILLS[s].map(t => `<button class="fb-chip ${tags.includes(t) ? "on" : ""}" data-fb="tag" data-s="${fbEsc(s)}" data-tag="${fbEsc(t)}">${fbEsc(t)}</button>`).join("")}</div>
+            <textarea class="fb-comment" data-fb-comment="${fbEsc(s)}" rows="2" maxlength="${FB_MAX_COMMENT}" placeholder="고쳤으면 하는 점을 제안 형태로 적어 주세요 (선택, ${FB_MAX_COMMENT}자 이내)">${fbEsc(d.comment || "")}</textarea>`;
+        }
+        return `<div class="fb-skill-row"><div class="fb-skill-name">${fbEsc(s)}</div><div class="fb-seg">${seg}</div>${more}</div>`;
+      }).join("")}
+      <div style="margin-top:14px;"><button class="fb-btn" data-fb="submit" ${fb.busy ? "disabled" : ""}>${fb.busy ? "보내는 중..." : "익명으로 보내기"}</button></div></div>`;
+  }
+  let mine;
+  if (!st.givenThisWeek) mine = `<div class="fb-lock-card"><div class="fb-lock-t">이번 주 피드백을 1명 이상 입력하면 열립니다</div><div class="fb-lock-d">위에서 한 명 이상을 평가해 주세요.</div></div>`;
+  else if (!fb.profile) mine = `<div style="text-align:center;padding:10px 0;"><button class="fb-btn" data-fb="profile" ${fb.busy ? "disabled" : ""}>${fb.busy ? "불러오는 중..." : "내가 받은 피드백 보기"}</button></div>`;
+  else mine = `<p class="fb-desc">최근 ${fb.profile.windowWeeks}주 기준이며, 항목별 평가가 ${fb.profile.minRaters}건 이상일 때만 보입니다.</p>${fb.profile.skills.map(fbSkillCard).join("")}<div style="margin-top:10px;"><button class="fb-btn ghost" data-fb="profile">새로 불러오기</button></div>`;
+  wrap.innerHTML = `<div class="fb-bar"><div class="fb-who">${fbEsc(fb.user)}<small>${fbEsc(st.weekStart)} 주 · 이번 주 ${(st.givenTargets || []).length}명 평가함</small></div><button class="fb-btn ghost" data-fb="logout">로그아웃</button></div>
+    ${msg}
+    <div class="fb-card"><h3>이번 주 피드백 입력</h3><p class="fb-desc">평가할 회원을 눌러 주세요. ✓ 표시는 이번 주에 이미 보낸 회원입니다.</p><div class="fb-targets">${targets}</div></div>
+    ${form}
+    <div class="fb-card"><h3>내가 받은 피드백</h3>${mine}</div>`;
+}
+
+function initFeedback() {
+  const wrap = document.getElementById("feedbackWrap");
+  wrap.addEventListener("click", e => {
+    const b = e.target.closest("[data-fb]");
+    if (!b) return;
+    const a = b.dataset.fb;
+    if (a === "login") fbLogin(document.getElementById("fbName").value, document.getElementById("fbPin").value.trim());
+    else if (a === "logout") fbLogout();
+    else if (a === "pick") { fb.target = b.dataset.t; fb.draft = {}; fbSetMsg(null); renderFeedback(); }
+    else if (a === "rate") {
+      const s = b.dataset.s, r = b.dataset.r, cur = fb.draft[s] || {};
+      fb.draft[s] = cur.rating === r ? {} : { rating: r, tags: r === "보완 필요" ? (cur.tags || []) : [], comment: r === "보완 필요" ? (cur.comment || "") : "" };
+      renderFeedback();
+    } else if (a === "tag") {
+      const s = b.dataset.s, t = b.dataset.tag, d = fb.draft[s] || (fb.draft[s] = { rating: "보완 필요", tags: [], comment: "" });
+      d.tags = d.tags.includes(t) ? d.tags.filter(x => x !== t) : d.tags.concat(t);
+      renderFeedback();
+    } else if (a === "submit") fbSubmit();
+    else if (a === "profile") fbLoadProfile();
+    else if (a === "admin-refresh") fbAdminRefresh();
+  });
+  wrap.addEventListener("input", e => {
+    const s = e.target.dataset && e.target.dataset.fbComment;
+    if (s && fb.draft[s]) fb.draft[s].comment = e.target.value;
+  });
+  wrap.addEventListener("change", e => {
+    if (e.target.id === "fbAdminTarget") { fb.adminTarget = e.target.value; renderFeedback(); }
+  });
+  wrap.addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.id === "fbPin") fbLogin(document.getElementById("fbName").value, e.target.value.trim());
+  });
+  document.getElementById("meBoard").addEventListener("click", e => {
+    if (e.target.closest("[data-fb-go]")) document.getElementById("fbTabBtn").click();
+  });
+}
+
+/* "내 대시보드" 탭 잠금: 이번 주 피드백을 1명 이상 입력한 본인(또는 관리자)에게만 카드 보드를 보여줍니다. */
+function renderMeGated(personalStats, positionStats, partnershipStats, pairPositionStats, recs) {
+  const el = document.getElementById("meBoard");
+  const open = () => renderMeBoard(personalStats, positionStats, partnershipStats, pairPositionStats, recs);
+  if (!FEEDBACK_GATE_ME_TAB || !FEEDBACK_API) { open(); return; }
+  const allowed = fb.isAdmin || (fb.user === selectedPlayer && fb.status && fb.status.givenThisWeek);
+  if (allowed) { open(); return; }
+  if (fb.netError && !fb.user) { open(); el.insertAdjacentHTML("afterbegin", `<div class="fb-msg err" style="grid-column:1/-1;margin:0;">피드백 서버에 연결할 수 없어 확인 없이 표시합니다.</div>`); return; }
+  let t, d, btn = true;
+  if (!fb.user) { t = "이번 주 피드백을 입력하면 열립니다"; d = `${fbEsc(selectedPlayer)}님의 기록은 익명 피드백을 1명 이상 입력한 뒤에 볼 수 있습니다.`; }
+  else if (fb.user !== selectedPlayer) { t = "본인 기록만 볼 수 있습니다"; d = `${fbEsc(fb.user)}님으로 로그인되어 있습니다. 보기에서 본인 이름을 선택해 주세요.`; btn = false; }
+  else { t = "이번 주 피드백을 아직 입력하지 않았습니다"; d = "한 명 이상에게 피드백을 보내면 바로 열립니다."; }
+  el.innerHTML = `<div class="me-card wide"><div class="fb-lock-card"><div class="fb-lock-t">${t}</div><div class="fb-lock-d">${d}</div>${btn ? `<button class="fb-btn" data-fb-go>피드백 입력하러 가기</button>` : ""}</div></div>`;
+}
+
+function render() {
+  const personalStats = computePersonalStats();
+  const partnershipStats = computePartnershipStats();
+  const positionStats = computePositionStats();
+  const pairPositionStats = computePairPositionStats();
+  const recs = computeRecommendations(personalStats, partnershipStats, pairPositionStats);
+  const hasAnyData = matches.length > 0;
+
+  renderUpdated();
+  renderFilterNote();
+  renderStats(personalStats);
+  renderPersonalRanking(personalStats);
+  renderPartnershipTable(partnershipStats);
+  renderPositionPersonal(positionStats);
+  renderPositionPair(pairPositionStats);
+  renderRecommendations(recs, hasAnyData);
+  renderRecentMatches();
+  renderRoster();
+  renderFeedback();
+
+  // 회원을 선택하면 "내 대시보드" 탭의 요약 타일이 대신하므로 상단 공통 요약은 숨깁니다.
+  document.getElementById("statRow").style.display = selectedPlayer ? "none" : "";
+  // "내 대시보드" 탭: 특정 회원을 선택했을 때만 나타나는 카드 보드
+  const meBtn = document.getElementById("meTabBtn");
+  const mePanel = document.querySelector('.tab-panel[data-panel="me"]');
+  if (selectedPlayer) {
+    renderMeGated(personalStats, positionStats, partnershipStats, pairPositionStats, recs);
+    meBtn.textContent = `${selectedPlayer} 대시보드`;
+    meBtn.hidden = false; mePanel.hidden = false;
+  } else {
+    meBtn.hidden = true; mePanel.hidden = true;
+    document.getElementById("meBoard").innerHTML = "";
+  }
+}
+
+/* 승률 숫자가 0에서 올라가는 효과. 막대는 CSS 애니메이션이 처리합니다.
+   HTML에는 이미 최종 값이 들어 있고, 화면에서 파트너십 탭이 보일 때만 잠깐 0부터 다시 올립니다
+   (PDF/저장 파일/모션 최소화 설정에서는 최종 값 그대로). */
+function animateCountUps() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  requestAnimationFrame(() => {
+    const panel = document.querySelector('.tab-panel[data-panel="partnership"]');
+    if (!panel || !panel.classList.contains("active")) return;
+    panel.querySelectorAll(".count-up").forEach(el => {
+      const target = parseInt(el.dataset.target, 10), t0 = performance.now(), dur = 800;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))) + (el.dataset.suffix ?? "%");
+        if (k < 1) requestAnimationFrame(step); else el.textContent = target + (el.dataset.suffix ?? "%");
+      };
+      el.textContent = "0" + (el.dataset.suffix ?? "%");
+      requestAnimationFrame(step);
+    });
+  });
+}
+
+function animateMeBoard() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  requestAnimationFrame(() => {
+    const panel = document.querySelector('.tab-panel[data-panel="me"]');
+    if (!panel || !panel.classList.contains("active")) return;
+    panel.querySelectorAll(".me-count").forEach(el => {
+      const target = parseInt(el.dataset.target, 10), t0 = performance.now(), dur = 1100;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step); else el.textContent = target;
+      };
+      el.textContent = "0";
+      requestAnimationFrame(step);
+    });
+  });
+}
+
+function initTabs() {
+  const buttons = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".tab-panel");
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      buttons.forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+      panels.forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      document.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`).classList.add("active");
+      if (btn.dataset.tab === "partnership") animateCountUps();
+      if (btn.dataset.tab === "me") animateMeBoard();
+    });
+  });
+}
+
+function initFilter() {
+  const sel = document.getElementById("playerFilter");
+  sel.innerHTML = `<option value="">전체보기</option>` + members.map(m => `<option value="${m.name}">${m.name}</option>`).join("");
+  sel.addEventListener("change", () => {
+    selectedPlayer = sel.value || null;
+    render();
+    const activeBtn = document.querySelector(".tab-btn.active");
+    if (selectedPlayer) document.getElementById("meTabBtn").click();
+    else if (activeBtn && activeBtn.dataset.tab === "me") document.querySelector('.tab-btn[data-tab="ranking"]').click();
+  });
+}
+
+initFilter();
+initTabs();
+initFeedback();
+render();
+</script>
+
+<script>
+/* ===== 테스트 전용: 가상 피드백 데이터 + 가짜 서버 (실제 서버·실제 피드백과 무관) ===== */
+(function(){
+  const SK = Object.keys(FB_SKILLS);
+  const NAMES = members.map(m => m.name);
+  function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const R = rng(20261221);
+  const pick = a => a[Math.floor(R() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const COMMENTS = {
+    "서브": ["토스를 조금 더 앞쪽으로 올려 보면 좋겠어요", "세컨드 서브는 스핀을 섞어 안정적으로 넣으면 좋겠어요", "코스를 와이드·T로 번갈아 보내면 상대가 읽기 어려울 것 같아요"],
+    "리턴": ["서브가 들어오기 전에 한 발 앞에서 준비하면 좋겠어요", "리턴은 크게 휘두르기보다 깊게 넘기는 데 집중해 보세요", "스플릿스텝 타이밍을 조금 앞당겨 보면 좋겠어요"],
+    "포핸드": ["준비 동작을 더 일찍 시작하면 안정감이 생길 것 같아요", "공 앞에서 치는 연습을 해보면 좋겠어요", "크로스 위주로 깊게 넘기면 실수가 줄 것 같아요"],
+    "백핸드": ["백핸드 때 몸이 먼저 열리는 것 같아요, 어깨 회전을 더 써 보세요", "슬라이스를 섞어 템포를 바꿔 보면 좋겠어요", "라켓 준비를 더 빨리 하면 좋겠어요"],
+    "발리·네트": ["네트 앞에서 한 걸음 더 전진해 보면 좋겠어요", "포치를 조금 더 과감하게 시도해 보면 좋겠어요", "발리는 짧게 끊어 치는 느낌으로 해 보세요"],
+    "콜·포지셔닝": ["중앙 공은 '내 거'를 먼저 외쳐 주면 좋겠어요", "파트너와 간격이 벌어지지 않게 같이 움직이면 좋겠어요", "상대가 높게 올릴 때 서로 자리를 바꾸는 약속을 정해 보세요"]
+  };
+  /* 회원별 약점·강점 (가상) */
+  const prof = {};
+  NAMES.forEach(n => { const s = shuffle(SK); prof[n] = { weak: s.slice(0, 2), strong: s.slice(2, 4) }; });
+  /* 피드백 생성: 모든 회원이 5~9명에게 평가 */
+  const FB = []; // {giver,target,skill,rating,tags,comment}
+  const givenBy = {};
+  NAMES.forEach(g => {
+    const k = 5 + Math.floor(R() * 5);
+    const targets = shuffle(NAMES.filter(n => n !== g)).slice(0, k);
+    givenBy[g] = targets;
+    targets.forEach(t => {
+      shuffle(SK).slice(0, 3 + Math.floor(R() * 4)).forEach(s => {
+        const w = prof[t].weak.includes(s), st = prof[t].strong.includes(s);
+        const p = w ? [0.12, 0.28] : st ? [0.55, 0.35] : [0.22, 0.55]; // [강점, 보통], 나머지 보완 필요
+        const x = R(); const rating = x < p[0] ? "강점" : x < p[0] + p[1] ? "보통" : "보완 필요";
+        let tags = [], comment = "";
+        if (rating === "보완 필요") {
+          tags = shuffle(FB_SKILLS[s]).slice(0, 1 + Math.floor(R() * 2));
+          if (R() < 0.45) comment = pick(COMMENTS[s]);
+        }
+        FB.push({ giver: g, target: t, skill: s, rating, tags, comment });
+      });
+    });
+  });
+  function profileOf(name, raw) {
+    return SK.map(s => {
+      const rs = FB.filter(f => f.target === name && f.skill === s);
+      const dist = { "강점": 0, "보통": 0, "보완 필요": 0 }, tags = {}, comments = [];
+      rs.forEach(r => { dist[r.rating]++; r.tags.forEach(t => tags[t] = (tags[t] || 0) + 1); if (r.comment) comments.push(r.comment); });
+      if (!raw && rs.length < FB_MIN_RATERS) return { skill: s, raters: rs.length, hidden: true };
+      return { skill: s, raters: rs.length, dist, tags, comments: shuffle(comments) };
+    });
+  }
+  window.__demoProf = name => profileOf(name, false);
+  window.__demoTruth = prof;
+  window.fbPost = async function(p) {
+    await new Promise(r => setTimeout(r, 150));
+    if (p.name === FB_ADMIN) {
+      if (p.action !== "adminOverview") return { ok: false, error: "forbidden" };
+      return { ok: true, thisWeekGivers: NAMES.length, windowWeeks: 8, members: NAMES.map(n => ({ name: n, skills: profileOf(n, true) })) };
+    }
+    if (p.action === "status") return { ok: true, weekStart: "2026-12-21", givenThisWeek: true, givenTargets: givenBy[p.name] };
+    if (p.action === "myProfile") return { ok: true, windowWeeks: 8, minRaters: FB_MIN_RATERS, skills: profileOf(p.name, false) };
+    if (p.action === "submit") return { ok: true, saved: (p.items || []).length };
+    return { ok: false, error: "unknown_action" };
+  };
+
+  /* ===== 부정 피드백 요약 + 최악의 조합 진단 ===== */
+  const RULES = [
+    { p: "서브", m: "리턴", t: "서브 뒤 상대 리턴이 공격적으로 들어올 때, 이어지는 리턴·3구 처리를 함께 다듬으면 흐름이 훨씬 좋아져요." },
+    { p: "리턴", m: "서브", t: "리턴 게임에서 흐름을 끊는 연습과 서브 게임의 안정감을 같이 챙기면 양쪽 게임이 모두 편해져요." },
+    { p: "서브", m: "발리·네트", t: "서브 뒤 첫 공을 네트에서 끊는 패턴을 함께 맞춰 보면 초반 랠리 주도권을 가져오기 쉬워요." },
+    { p: "포핸드", m: "백핸드", t: "포핸드·백핸드 쪽이 서로 엇갈려 있어요. 상대가 양쪽을 번갈아 공략할 때의 커버 약속을 정해 보세요." },
+    { p: "백핸드", m: "포핸드", t: "백핸드·포핸드 쪽이 서로 엇갈려 있어요. 상대가 양쪽을 번갈아 공략할 때의 커버 약속을 정해 보세요." },
+    { p: "발리·네트", m: "발리·네트", t: "네트 플레이를 함께 키우면 좋아요. 로브·짧은 공 대응 때 누가 나갈지 미리 정해 두면 도움이 돼요." },
+    { p: "콜·포지셔닝", m: "콜·포지셔닝", t: "콜과 위치 정리를 같이 연습하면 좋아요. 중앙 공은 '내 거' 콜을 먼저 하는 규칙부터 시작해 보세요." },
+    { p: "콜·포지셔닝", m: "발리·네트", t: "서로 간격을 맞추며 네트 앞 대응을 함께 연습하면 빈 공간이 크게 줄어요." }
+  ];
+  const wk = s => (s.hidden || !s.raters) ? 0 : s.dist["보완 필요"] / s.raters;
+  const isWeak = s => !s.hidden && s.raters >= FB_MIN_RATERS && wk(s) >= 0.4;
+  function worstPartner(me) {
+    const K = typeof ADJUST_K === "number" ? ADJUST_K : 8;
+    let best = null;
+    computePartnershipStats().forEach(ps => {
+      if (!ps.players.includes(me) || ps.games < 3) return;
+      const adj = (ps.wins + K / 2) / (ps.games + K);
+      if (!best || adj < best.adj) best = { partner: ps.players.find(x => x !== me), games: ps.games, wins: ps.wins, losses: ps.losses, adj, raw: ps.winRate };
+    });
+    return best;
+  }
+  function negativeCard(prof) {
+    const ok = prof.filter(s => !s.hidden && s.raters);
+    const need = ok.filter(s => s.dist["보완 필요"] > 0).sort((a, b) => wk(b) - wk(a));
+    const calm = ok.filter(s => s.dist["보완 필요"] === 0).map(s => s.skill);
+    const cards = need.map(s => {
+      const n = s.dist["보완 필요"], max = Math.max(...Object.values(s.tags), 1);
+      const chips = Object.keys(s.tags).sort((a, b) => s.tags[b] - s.tags[a]).map(k => `<span class="kw s${Math.min(3, Math.ceil(s.tags[k] / max * 3))}">${fbEsc(k)}<em>${s.tags[k]}</em></span>`).join("");
+      const q = (s.comments || [])[0];
+      const lvl = wk(s) >= 0.4 ? "많은 분이 짚었어요" : "일부 의견이 있어요";
+      return `<div class="kw-card ${wk(s) >= 0.4 ? "top" : ""}"><div class="kw-h"><b>${fbEsc(s.skill)}</b><span>${s.raters}명 중 ${n}명</span></div><div class="kw-lvl">${lvl}</div><div class="kw-chips">${chips}</div>${q ? `<div class="kw-q">“${fbEsc(q)}”</div>` : ""}</div>`;
+    }).join("");
+    return `<div class="fb-card dm-card"><h3>이번에 모인 보완 키워드</h3><p class="fb-desc">카드가 짙은 항목일수록 더 많은 분이 언급했어요. 숫자는 해당 사유를 고른 인원이고, 글씨가 클수록 자주 나온 키워드입니다.</p><div class="kw-grid">${cards || "<div class='dm-why mute'>아직 모인 보완 키워드가 없어요.</div>"}</div>${calm.length ? `<div class="kw-calm">안정적인 항목: ${calm.map(fbEsc).join(" · ")}</div>` : ""}</div>`;
+  }
+  function worstCard(me, myProf) {
+    const w = worstPartner(me);
+    if (!w) return `<div class="fb-card dm-card"><h3>맞춰갈 조합</h3><p class="fb-desc">3경기 이상 함께 뛴 조합이 아직 없어 분석할 수 없어요.</p></div>`;
+    const pProf = window.__demoProf(w.partner);
+    const mw = myProf.filter(isWeak).map(s => s.skill), pw = pProf.filter(isWeak).map(s => s.skill);
+    const hits = RULES.filter(r => pw.includes(r.p) && mw.includes(r.m));
+    const why = hits.length
+      ? hits.map(r => `<div class="dm-why"><div class="dm-why-h">이 조합에서 함께 챙길 부분 · ${r.p === r.m ? fbEsc(r.p) : fbEsc(r.p) + " ↔ " + fbEsc(r.m)}</div><div>${fbEsc(r.t)}</div></div>`).join("")
+      : `<div class="dm-why mute">기술 피드백에서 겹치는 과제는 보이지 않아요. 상대 구성이나 그날의 흐름 영향도 클 수 있고, 다른 조합에서는 더 좋은 흐름을 보이고 있어요.</div>`;
+    return `<div class="fb-card dm-card worst"><h3>맞춰갈 조합</h3>
+      <p class="fb-desc">3경기 이상 함께 뛴 조합 중 아직 호흡을 더 맞춰 볼 여지가 가장 큰 조합이에요. 경기 기록 기준입니다.</p>
+      <div class="dm-pair"><div class="dm-pair-n">${fbEsc(me)} &amp; ${fbEsc(w.partner)}</div><div class="dm-pair-s">${w.wins}승 ${w.losses}패 · 보정 승률 ${(w.adj*100).toFixed(0)}% <small>(단순 ${(w.raw*100).toFixed(0)}%)</small></div></div>
+      <div class="dm-sub">함께 보완하면 좋은 점</div>${why}
+      <p class="fb-hint">이름 없이 조합의 과제로만 보여 드리며, 해당 항목 평가가 ${FB_MIN_RATERS}건 이상이고 보완 필요 비율이 40% 이상일 때만 반영해요.</p></div>`;
+  }
+  const _render = renderFeedback;
+  window.renderFeedback = function() {
+    _render();
+    const wrap = document.getElementById("feedbackWrap");
+    if (!wrap || !fb.user || fb.isAdmin || !fb.profile) return;
+    const cards = wrap.querySelectorAll(".fb-card"); const mineCard = cards[cards.length - 1];
+    if (!mineCard || mineCard.querySelector(".dm-card")) return;
+    mineCard.insertAdjacentHTML("afterend", worstCard(fb.user, fb.profile.skills));
+    mineCard.insertAdjacentHTML("beforebegin", negativeCard(fb.profile.skills));
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    const wrap = document.getElementById("feedbackWrap");
+    wrap.insertAdjacentHTML("beforebegin", `<div class="demo-banner"><b>테스트 페이지</b> · 모든 회원이 5명 이상에게 피드백을 줬다고 가정한 <u>가상 데이터</u>입니다. 실제 피드백과 무관하며 서버에 아무것도 저장되지 않습니다.<br>이름 선택 후 <b>비밀번호는 아무 숫자 4자리</b>(예: 1234)를 입력하세요. 관리자 화면도 같은 방식으로 볼 수 있습니다.</div>`);
+    document.querySelector('.tab-btn[data-tab="feedback"]').click();
+    renderFeedback();
+  });
+})();
+</script>
+<style>
+ .demo-banner{background:#fff3d6;border:1px solid #e8a21a;color:#6b3a00;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:14px}
+ .dm-row{display:grid;grid-template-columns:96px 1fr 70px;gap:10px;align-items:center;margin-top:10px;font-size:13px}
+ .dm-name{font-weight:700}
+ .dm-bar{height:12px;border-radius:999px;background:var(--seq-100);overflow:hidden}
+ .dm-bar i{display:block;height:100%;background:#e3a33a;border-radius:999px}
+ .dm-bar i.hot{background:#c0392b}
+ .dm-val{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+ .dm-val small{display:block;font-weight:500;font-size:11px;color:var(--text-muted)}
+ .dm-val.hot{color:#c0392b}
+ .dm-tags{font-size:12px;color:var(--text-secondary);margin:2px 0 0 106px}
+ .dm-q{margin-top:16px;padding-top:12px;border-top:1px solid var(--gridline);font-size:13px}
+ .dm-q ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+ .dm-q li{background:var(--seq-100);border-radius:10px;padding:8px 10px;line-height:1.5}
+ .dm-q li span{font-size:11px;font-weight:700;color:var(--series-navy);margin-right:8px}
+ .dm-card.worst{border-color:var(--series-navy-bright);background:var(--series-navy-wash)}
+ .dm-pair{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--gridline);border-bottom:1px solid var(--gridline)}
+ .dm-pair-n{font-size:17px;font-weight:800}
+ .dm-pair-s{font-size:13px;color:var(--series-navy);font-weight:700}
+ .dm-sub{font-weight:800;font-size:13px;margin:14px 0 6px}
+ .dm-why{background:#fff;border:1px solid var(--series-navy-bright);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:8px}
+ .dm-why-h{font-weight:800;color:var(--series-navy);margin-bottom:3px}
+ .dm-why.mute{border-color:var(--border);color:var(--text-secondary)}
+ .kw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+ .kw-card{border:1px solid #f0d9a8;background:#fffaf0;border-radius:14px;padding:12px 14px}
+ .kw-card.top{background:#ffefc9;border-color:#e8a21a}
+ .kw-h{display:flex;justify-content:space-between;align-items:baseline}
+ .kw-h b{font-size:15px}.kw-h span{font-size:11.5px;color:var(--text-muted)}
+ .kw-lvl{font-size:12px;color:#8a4b00;font-weight:700;margin:2px 0 8px}
+ .kw-chips{display:flex;flex-wrap:wrap;gap:6px}
+ .kw{background:#fff;border:1px solid #e8c77a;border-radius:999px;padding:3px 10px;color:#6b3a00;line-height:1.4}
+ .kw em{font-style:normal;font-size:11px;margin-left:5px;opacity:.7;font-weight:700}
+ .kw.s1{font-size:12px}.kw.s2{font-size:13.5px;font-weight:600}.kw.s3{font-size:15.5px;font-weight:800;background:#fff3d6}
+ .kw-q{margin-top:10px;font-size:12.5px;color:var(--text-secondary);line-height:1.5;padding-top:8px;border-top:1px dashed #e8c77a}
+ .kw-calm{margin-top:12px;font-size:12.5px;color:var(--text-secondary)}
+ @media(max-width:520px){.dm-row{grid-template-columns:78px 1fr 58px}.dm-tags{margin-left:0}}
+</style>
+</body></html>
