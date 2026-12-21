@@ -274,6 +274,8 @@
  @media(max-width:520px){.dm-row{grid-template-columns:78px 1fr 58px}.dm-tags{margin-left:0}}
   .fb-more { margin-top:14px; } .fb-more summary { cursor:pointer; font-weight:700; font-size:13px; color:var(--series-navy); padding:8px 0; }
   @media print { .dm-card, .fb-more { display:none !important; } }
+  .fb-grp { margin-bottom:6px; } .fb-grp-t { font-size:12.5px; font-weight:800; color:var(--series-navy); margin:6px 0; }
+  .fb-grp-date { font-size:12px; color:var(--text-muted); margin-bottom:4px; }
   .fb-skill { padding:12px 0; border-top:1px solid var(--gridline); }
   .fb-skill.locked { display:flex; justify-content:space-between; gap:10px; color:var(--text-muted); font-size:13px; }
   .fb-skill-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
@@ -1974,6 +1976,25 @@ function fbPairCard() {
     <p class="fb-hint">이름 없이 조합의 과제로만 보여 드리며, 해당 항목 평가가 ${FB_MIN_RATERS}건 이상이고 보완 필요 비율이 40% 이상일 때만 반영해요.</p></div>`;
 }
 
+/* 가장 최근에 참석한 세션에서 함께 뛴/상대한 회원 (게스트 제외) */
+function fbRecentRelations(me) {
+  const mine = matches.filter(m => teamNames(m.team1).includes(me) || teamNames(m.team2).includes(me));
+  if (!mine.length) return null;
+  const last = mine.map(m => m.date).sort().pop();
+  const partners = new Set(), opponents = new Set();
+  mine.filter(m => m.date === last).forEach(m => {
+    const mine1 = teamNames(m.team1).includes(me);
+    const my = teamNames(mine1 ? m.team1 : m.team2), op = teamNames(mine1 ? m.team2 : m.team1);
+    my.forEach(n => { if (n !== me && isMemberName(n)) partners.add(n); });
+    op.forEach(n => { if (isMemberName(n)) opponents.add(n); });
+  });
+  partners.forEach(n => opponents.delete(n));
+  if (!partners.size && !opponents.size) return null;
+  const order = n => members.findIndex(x => x.name === n);
+  const arr = s => [...s].sort((a, b) => order(a) - order(b));
+  const [, mo, da] = last.split("-");
+  return { label: `${+mo}/${+da}`, partners: arr(partners), opponents: arr(opponents) };
+}
 function fbSkillCard(s) {
   if (s.hidden) return `<div class="fb-skill locked"><b>${fbEsc(s.skill)}</b><span>평가 ${s.raters}건 · ${FB_MIN_RATERS}건 이상부터 공개됩니다</span></div>`;
   if (!s.raters) return `<div class="fb-skill locked"><b>${fbEsc(s.skill)}</b><span>평가 없음</span></div>`;
@@ -2019,7 +2040,16 @@ function renderFeedback() {
   }
   const st = fb.status || { givenThisWeek: false, givenTargets: [], weekStart: "" };
   const done = {}; (st.givenTargets || []).forEach(n => { done[n] = true; });
-  const targets = members.filter(x => x.name !== fb.user).map(x => `<button class="fb-target ${done[x.name] ? "done" : ""} ${fb.target === x.name ? "sel" : ""}" data-fb="pick" data-t="${fbEsc(x.name)}">${done[x.name] ? "✓ " : ""}${fbEsc(x.name)}</button>`).join("");
+  const tBtn = n => `<button class="fb-target ${done[n] ? "done" : ""} ${fb.target === n ? "sel" : ""}" data-fb="pick" data-t="${fbEsc(n)}">${done[n] ? "✓ " : ""}${fbEsc(n)}</button>`;
+  const rel = fbRecentRelations(fb.user);
+  let targets;
+  if (!rel) targets = members.filter(x => x.name !== fb.user).map(x => tBtn(x.name)).join("");
+  else {
+    const rest = members.map(x => x.name).filter(n => n !== fb.user && !rel.partners.includes(n) && !rel.opponents.includes(n));
+    const grp = (title, arr) => arr.length ? `<div class="fb-grp"><div class="fb-grp-t">${title}</div><div class="fb-targets">${arr.map(tBtn).join("")}</div></div>` : "";
+    targets = `<div class="fb-grp-date">${rel.label} 경기 기준</div>` + grp("함께 뛴 회원", rel.partners) + grp("상대한 회원", rel.opponents) +
+      (rest.length ? `<details class="fb-more"><summary>그 밖의 회원 (${rest.length}명)</summary><div class="fb-targets" style="margin-top:8px;">${rest.map(tBtn).join("")}</div></details>` : "");
+  }
   let form = "";
   if (fb.target) {
     form = `<div class="fb-card"><h3>${fbEsc(fb.target)}님에 대한 피드백</h3>
